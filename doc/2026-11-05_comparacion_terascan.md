@@ -1,7 +1,7 @@
 # Comparación con la versión de TeraScan
 
 - **Fecha:** 2026-11-05
-- **Estado:** día de prueba (2026-11-02) hecho y explicado; muestra de 16 días evaluada contra los avisos del VAAC; respaldo de TeraScan funcionando (2026-11-30). Fechas de la comparación definitiva elegidas (2026-11-30); falta correrlas y confirmarlas con CENAPRED.
+- **Estado:** día de prueba (2026-11-02) hecho y explicado; muestra de 16 días evaluada contra los avisos del VAAC; respaldo de TeraScan funcionando (2026-11-30). Fechas de la comparación definitiva elegidas y corridas (2026-11-30); falta evaluarlas y confirmarlas con CENAPRED.
 
 ## Por qué
 
@@ -312,7 +312,7 @@ Elegidas de `vaac/dias_2026.csv`, entre los 114 días de 2026 con al menos 200 e
 | 2026-09-06 a 09-09 | 09-08: 6 antes y 6 después |
 | 2026-10-03 a 10-06 | 10-04: 7 antes y 7 después |
 
-Ya están en la muestra 02-21, 10-28, 09-07 y 10-05; los demás se corren con `scripts/corre_dia.sh JJJ`. Falta ver qué días tienen nubes de hielo o fase mixta sobre la región (del ACTP).
+Ya estaban en la muestra 02-21, 10-27, 10-28, 09-07 y 10-05. Los otros 13 (días 048–051, 053, 249, 251, 252, 276, 277, 279, 299 y 302) se corrieron el 2026-11-30 con `scripts/corre_dia.sh`, sin errores (log en `muestra/muestra_20261130.log`). Su producto de TeraScan está en el respaldo, `tahan:/data/ceniza/terascan/centromex/`, no en `comparacion_terascan/terascan/centromex/`. Falta ver qué días tienen nubes de hielo o fase mixta sobre la región (del ACTP).
 
 ### Solicitud a CENAPRED
 
@@ -355,7 +355,7 @@ En los días sin avisos importa sobre todo saber si hubo ceniza, aunque fuera po
 9. Respaldar el producto de TeraScan antes de que se pierda: `operacion/respalda_terascan.sh`, diario, a `tahan:/data/ceniza/terascan/centromex/` (ver `operacion/README.md`). Corre con la cuenta `aguilars` (`lanotadm@tahan` no entra a TeraScan). ~~Comprobar la ruta del origen, primera copia y cron~~ (hecho). Revisado el 2026-11-30:
    - la primera copia corrió el 2026-11-13 a la 01:34 UTC (142 574 archivos); el cron de `aguilars` corre a las 03:17 hora local y del 13 al 30 de noviembre no faltó ninguna corrida y todas dieron `ok`;
    - 146 757 GeoTIFF (171 GB), del 2025-04-07 al 2026-11-30; el respaldo tiene siempre los mismos archivos que el origen. TeraScan deja de 211 a 269 escaneos por día; los que faltan no existen en el origen.
-10. ~~Elegir las fechas de la comparación definitiva~~ (hecho el 2026-11-30; ver "Fechas de la comparación definitiva"). Falta correr los días que no están en la muestra, ver la fase de nube de cada día y mandar la solicitud a CENAPRED (punto 5).
+10. ~~Elegir las fechas de la comparación definitiva~~ (hecho el 2026-11-30; ver "Fechas de la comparación definitiva"). Días corridos el 2026-11-30. Falta evaluarlos, ver la fase de nube de cada día y mandar la solicitud a CENAPRED (punto 5).
 
 ## Dónde está cada cosa
 
