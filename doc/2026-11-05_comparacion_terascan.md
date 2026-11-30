@@ -1,7 +1,7 @@
 # Comparación con la versión de TeraScan
 
 - **Fecha:** 2026-11-05
-- **Estado:** día de prueba (2026-11-02) hecho y explicado; muestra de 16 días elegida con los avisos del VAAC y en proceso (2026-11-05); falta evaluar y confirmar con CENAPRED.
+- **Estado:** día de prueba (2026-11-02) hecho y explicado; muestra de 16 días evaluada contra los avisos del VAAC; respaldo de TeraScan funcionando (2026-11-30). Falta elegir las fechas de la comparación definitiva (con mucha ceniza y sin ceniza) y confirmar con CENAPRED.
 
 ## Por qué
 
@@ -308,7 +308,10 @@ TeraScan no usa ACTP: su script recibe la máscara de nubes de TeraScan, que sol
    - si en la evaluación la nube (6) cuenta como "no se sabe" o como "sin ceniza";
    - por qué el LAP dejó de ser una prueba propia (ΔT1 < 3 en TeraScan) y pasó a salir del HAP;
    - si la versión de TeraScan debe seguir como referencia.
-9. Respaldar el producto de TeraScan antes de que se pierda: `operacion/respalda_terascan.sh`, diario, a `tahan:/data/ceniza/terascan/centromex/` (ver `operacion/README.md`). Corre con la cuenta `aguilars` (`lanotadm@tahan` no entra a TeraScan). Falta comprobar la ruta completa del origen, correr a mano la primera copia (~165 GB) e instalar el cron de `aguilars`.
+9. Respaldar el producto de TeraScan antes de que se pierda: `operacion/respalda_terascan.sh`, diario, a `tahan:/data/ceniza/terascan/centromex/` (ver `operacion/README.md`). Corre con la cuenta `aguilars` (`lanotadm@tahan` no entra a TeraScan). ~~Comprobar la ruta del origen, primera copia y cron~~ (hecho). Revisado el 2026-11-30:
+   - la primera copia corrió el 2026-11-13 a la 01:34 UTC (142 574 archivos); el cron de `aguilars` corre a las 03:17 hora local y del 13 al 30 de noviembre no faltó ninguna corrida y todas dieron `ok`;
+   - 146 757 GeoTIFF (171 GB), del 2025-04-07 al 2026-11-30; el respaldo tiene siempre los mismos archivos que el origen. TeraScan deja de 211 a 269 escaneos por día; los que faltan no existen en el origen.
+10. Elegir las fechas de la comparación definitiva: días con mucha ceniza y días sin ceniza. Ya hay producto de TeraScan respaldado desde abril de 2025; los días sin ceniza tienen que confirmarse con CENAPRED (punto 5), porque «sin avisos del VAAC» no quiere decir «sin ceniza».
 
 ## Dónde está cada cosa
 
