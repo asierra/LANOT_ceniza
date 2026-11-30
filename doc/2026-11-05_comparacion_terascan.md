@@ -312,7 +312,7 @@ Elegidas de `vaac/dias_2026.csv`, entre los 114 días de 2026 con al menos 200 e
 | 2026-09-06 a 09-09 | 09-08: 6 antes y 6 después |
 | 2026-10-03 a 10-06 | 10-04: 7 antes y 7 después |
 
-Ya estaban en la muestra 02-21, 10-27, 10-28, 09-07 y 10-05. Los otros 13 (días 048–051, 053, 249, 251, 252, 276, 277, 279, 299 y 302) se corrieron el 2026-11-30 con `scripts/corre_dia.sh`, sin errores (log en `muestra/muestra_20261130.log`). Su producto de TeraScan está en el respaldo, `tahan:/data/ceniza/terascan/centromex/`, no en `comparacion_terascan/terascan/centromex/`. Falta ver qué días tienen nubes de hielo o fase mixta sobre la región (del ACTP).
+Ya estaban en la muestra 02-21, 10-27, 10-28, 09-07 y 10-05. Los otros 13 (días 048–051, 053, 249, 251, 252, 276, 277, 279, 299 y 302) se corrieron el 2026-11-30 con `scripts/corre_dia.sh`, sin errores (log en `muestra/muestra_20261130.log`). Su producto de TeraScan está en el respaldo, `tahan:/data/ceniza/terascan/centromex/`, no en `comparacion_terascan/terascan/centromex/`. La fase de la nube de cada día está en "Fase de la nube".
 
 ### Evaluación (2026-11-30)
 
@@ -333,6 +333,23 @@ Escaneos con ceniza a < 100 km del volcán en los días de la comparación defin
 - En el de octubre la nuestra ve menos; los avisos que no ve son de noche (10-27 07:31, 10-29 04:41 y 10:41 UTC), y ve dos que TeraScan no (10-28 22:51, 10-29 22:46).
 - En los días sin avisos TeraScan ve ceniza junto al volcán en 40 a 80 % de los escaneos; sus reglas sobre nuestros datos, en 1 a 5 %, y la nuestra en 3 a 16 %. Si CENAPRED confirma que no hubo ceniza, las detecciones junto al cráter de TeraScan son falsas alarmas que vienen de sus entradas, no de sus reglas.
 - Lejos del volcán (> 200 km), en esos días sin avisos la nuestra marca de 950 a 6 500 píxeles al día, más que las reglas de TeraScan sobre los mismos datos (270 a 1 430). Falta ver qué son.
+
+### Fase de la nube (2026-11-30)
+
+`herramientas/fase_muestra.py` pasa la fase ACTP de cada escaneo a la rejilla de TeraScan y cuenta los píxeles a menos de 100 km del volcán por fase, y la fase de los píxeles donde TeraScan y la nuestra no coinciden. Salida en `muestra/fase_20261130.txt` y `muestra/fase.csv` (por escaneo); copia del script en `scripts/`. Tardó 2 min con 8 procesos.
+
+| días | despejado | hielo | escaneos con más de la mitad en mixta o hielo |
+|---|---|---|---|
+| 17 al 22 de feb. (con ceniza) | 55–95 % | 2–8 % | ninguno |
+| 26 al 29 de oct. (con ceniza) | 46–67 % | 3–28 % | 0 a 38 por día |
+| 6 al 9 de sep. (sin avisos) | 1–24 % | 42–91 % | 60 a 197 por día |
+| 3 al 6 de oct. (sin avisos) | 2–17 % | 45–86 % | 104 a 263 por día (todos el 10-04 y el 10-06) |
+
+- **Los días sin avisos de septiembre y octubre están casi todo el tiempo bajo nubes de hielo** (temporada de lluvias). Ahí casi todo lo que TeraScan marca junto al volcán y la nuestra no está bajo hielo (1 900 a 4 000 píxeles al día; 98 a 100 %): la tabla de fase del perfil quita el HAP bajo hielo y TeraScan no.
+- Eso cambia lo que esos días pueden decir: bajo nubes de hielo ni el satélite ni el VAAC ven bien la ceniza, así que "sin avisos" pesa menos. Sirven para medir falsas alarmas bajo hielo (si CENAPRED confirma que no hubo ceniza), no como días despejados sin ceniza.
+- **Faltan días sin ceniza y despejados.** Los días sin avisos de la muestra de enero a marzo sí lo están: 02-03 (80 % despejado, ningún escaneo tapado) y 01-17 (39 %). Candidatos a sumar: días sin avisos de la temporada seca (`dias_2026.csv`, enero a marzo), por ejemplo 02-02, 02-03 y 03-17.
+- En febrero, despejado, las dos difieren sobre todo en píxeles despejados y en los dos sentidos (el 02-21, 1 668 píxeles TeraScan sin la nuestra y 2 665 al revés): ahí la diferencia es de reglas, no de fase.
+- Los días con más píxeles de TeraScan sin la nuestra son de hielo: 09-16 (47 800), 10-27 (31 700), 01-14 (21 600), 09-23 (12 900).
 
 ### Solicitud a CENAPRED
 
@@ -375,7 +392,10 @@ En los días sin avisos importa sobre todo saber si hubo ceniza, aunque fuera po
 9. Respaldar el producto de TeraScan antes de que se pierda: `operacion/respalda_terascan.sh`, diario, a `tahan:/data/ceniza/terascan/centromex/` (ver `operacion/README.md`). Corre con la cuenta `aguilars` (`lanotadm@tahan` no entra a TeraScan). ~~Comprobar la ruta del origen, primera copia y cron~~ (hecho). Revisado el 2026-11-30:
    - la primera copia corrió el 2026-11-13 a la 01:34 UTC (142 574 archivos); el cron de `aguilars` corre a las 03:17 hora local y del 13 al 30 de noviembre no faltó ninguna corrida y todas dieron `ok`;
    - 146 757 GeoTIFF (171 GB), del 2025-04-07 al 2026-11-30; el respaldo tiene siempre los mismos archivos que el origen. TeraScan deja de 211 a 269 escaneos por día; los que faltan no existen en el origen.
-10. ~~Elegir las fechas de la comparación definitiva~~ (hecho el 2026-11-30; ver "Fechas de la comparación definitiva"). Días corridos y evaluados contra el VAAC el 2026-11-30 (ver "Evaluación"). Falta ver la fase de nube de cada día, qué son las falsas alarmas lejanas de la nuestra en los días sin avisos, y mandar la solicitud a CENAPRED (punto 5).
+10. ~~Elegir las fechas de la comparación definitiva~~ (hecho el 2026-11-30; ver "Fechas de la comparación definitiva"). Días corridos y evaluados contra el VAAC el 2026-11-30 (ver "Evaluación"). Fase de nube de cada día vista el 2026-11-30 (ver "Fase de la nube"): los días sin avisos elegidos están bajo hielo. Falta:
+    - sumar días sin avisos y despejados de la temporada seca (candidatos 02-02, 02-03, 03-17) y correrlos;
+    - ver qué son las falsas alarmas lejanas de la nuestra en los días sin avisos;
+    - mandar la solicitud a CENAPRED (punto 5), con los días despejados que se sumen.
 
 ## Dónde está cada cosa
 
@@ -387,8 +407,8 @@ Los datos de la comparación no están en el repositorio. Están en **tahan:/dat
 | `vaac/` | avisos del VAAC (`avisos/`, `avisos_popocatepetl.csv`), `dias_2026.csv`, y disponibilidad de L1b y L2 en tahan |
 | `l2/` | una carpeta por día (`2026jjj/`) con enlaces a los L2 de `/depot` (los 8 productos que usa `reglas_terascan.py`) |
 | `piloto_20261102/` | día de prueba: salidas de la operación (`nuestra/`), de `reglas_terascan.py` con R04 0.3 y 0.003 y con las tres máscaras, y la fase ACTP en la rejilla de TeraScan (`fase/`) |
-| `muestra/` | 29 días (`2026jjj/terascan_py`, `2026jjj/nuestra`): los 16 de `dias.txt` y los 13 de la comparación definitiva (2026-11-30, `muestra_20261130.log`); `escaneos.csv` (de los 29; el de los 16 en `escaneos_20261105.csv`); `evaluacion_20261130.txt` |
-| `scripts/` | `corre_dia.sh` (corre la muestra de un día), `fase_en_rejilla.py`, y las copias de `reglas_terascan.py`, `evalua_muestra.py` y `compara_salidas.py` que se usaron |
+| `muestra/` | 29 días (`2026jjj/terascan_py`, `2026jjj/nuestra`): los 16 de `dias.txt` y los 13 de la comparación definitiva (2026-11-30, `muestra_20261130.log`); `escaneos.csv` (de los 29; el de los 16 en `escaneos_20261105.csv`); `evaluacion_20261130.txt`; `fase.csv` y `fase_20261130.txt` (fase ACTP) |
+| `scripts/` | `corre_dia.sh` (corre la muestra de un día), `fase_en_rejilla.py`, y las copias de `reglas_terascan.py`, `evalua_muestra.py`, `compara_salidas.py` y `fase_muestra.py` que se usaron |
 | `velocidad/` | tiempos de TeraScan y de la operación del 2026-11-04; pruebas de CSPP (`cspp/`) y del paso de ceniza (`detect_ash/`) |
 
 Para correr la muestra de otro día: `scripts/corre_dia.sh JJJ`, con `JJJ` el día juliano de 2026. Para evaluarla, desde cualquier máquina con el repositorio y acceso a esa carpeta: `herramientas/evalua_muestra.py --terascan /data/ceniza/terascan/centromex --muestra .../muestra --avisos .../vaac/avisos_popocatepetl.csv` (el respaldo tiene todos los días; `comparacion_terascan/terascan/centromex/` solo los 16 primeros). En tahan, con `/opt/lanot/ceniza/.venv/bin/python` y las copias de `scripts/`, porque `herramientas/` no se instala.
