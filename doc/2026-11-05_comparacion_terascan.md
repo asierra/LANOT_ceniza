@@ -1,7 +1,7 @@
 # Comparación con la versión de TeraScan
 
 - **Fecha:** 2026-11-05
-- **Estado:** día de prueba (2026-11-02) hecho y explicado; muestra de 16 días evaluada contra los avisos del VAAC; respaldo de TeraScan funcionando (2026-11-30). Fechas de la comparación definitiva elegidas, corridas y evaluadas contra el VAAC (2026-11-30); falta confirmarlas con CENAPRED.
+- **Estado:** día de prueba (2026-11-02) hecho y explicado; muestra de 16 días evaluada contra los avisos del VAAC; respaldo de TeraScan funcionando (2026-11-30). Fechas de la comparación definitiva elegidas, corridas, evaluadas contra el VAAC y con su fase de nube (2026-11-30): los días sin avisos elegidos están bajo hielo. Faltan días sin avisos despejados y confirmar con CENAPRED (ver el punto 10 de "Pendiente").
 
 ## Por qué
 
@@ -393,7 +393,7 @@ En los días sin avisos importa sobre todo saber si hubo ceniza, aunque fuera po
    - la primera copia corrió el 2026-11-13 a la 01:34 UTC (142 574 archivos); el cron de `aguilars` corre a las 03:17 hora local y del 13 al 30 de noviembre no faltó ninguna corrida y todas dieron `ok`;
    - 146 757 GeoTIFF (171 GB), del 2025-04-07 al 2026-11-30; el respaldo tiene siempre los mismos archivos que el origen. TeraScan deja de 211 a 269 escaneos por día; los que faltan no existen en el origen.
 10. ~~Elegir las fechas de la comparación definitiva~~ (hecho el 2026-11-30; ver "Fechas de la comparación definitiva"). Días corridos y evaluados contra el VAAC el 2026-11-30 (ver "Evaluación"). Fase de nube de cada día vista el 2026-11-30 (ver "Fase de la nube"): los días sin avisos elegidos están bajo hielo. Falta:
-    - sumar días sin avisos y despejados de la temporada seca (candidatos 02-02, 02-03, 03-17) y correrlos;
+    - sumar días sin avisos y despejados de la temporada seca (candidatos 02-02, 02-03, 03-17; el 02-03 ya está en la muestra y está despejado) y correr los nuevos con `scripts/corre_dia.sh` y `scripts/fase_muestra.py`;
     - ver qué son las falsas alarmas lejanas de la nuestra en los días sin avisos;
     - mandar la solicitud a CENAPRED (punto 5), con los días despejados que se sumen.
 
