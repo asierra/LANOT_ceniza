@@ -345,9 +345,9 @@ Escaneos con ceniza a < 100 km del volcán en los días de la comparación defin
 | 6 al 9 de sep. (sin avisos) | 1–24 % | 42–91 % | 60 a 197 por día |
 | 3 al 6 de oct. (sin avisos) | 2–17 % | 45–86 % | 104 a 263 por día (todos el 10-04 y el 10-06) |
 
-- **Los días sin avisos de septiembre y octubre están casi todo el tiempo bajo nubes de hielo** (temporada de lluvias). Ahí casi todo lo que TeraScan marca junto al volcán y la nuestra no está bajo hielo (1 900 a 4 000 píxeles al día; 98 a 100 %): la tabla de fase del perfil quita el HAP bajo hielo y TeraScan no.
+- **Los días sin avisos de septiembre y octubre están casi todo el tiempo bajo nubes de hielo** (temporada de lluvias). Ahí casi todo lo que TeraScan marca junto al volcán y la nuestra no está bajo hielo (700 a 4 000 píxeles al día; 96 a 99 %): la tabla de fase del perfil quita el HAP bajo hielo y TeraScan no.
 - Eso cambia lo que esos días pueden decir: bajo nubes de hielo ni el satélite ni el VAAC ven bien la ceniza, así que "sin avisos" pesa menos. Sirven para medir falsas alarmas bajo hielo (si CENAPRED confirma que no hubo ceniza), no como días despejados sin ceniza.
-- **Faltan días sin ceniza y despejados.** Los días sin avisos de la muestra de enero a marzo sí lo están: 02-03 (80 % despejado, ningún escaneo tapado) y 01-17 (39 %). Candidatos a sumar: días sin avisos de la temporada seca (`dias_2026.csv`, enero a marzo), por ejemplo 02-02, 02-03 y 03-17.
+- **Faltan días sin ceniza y despejados.** Los días sin avisos de la muestra de enero a marzo sí lo están: 02-03 (80 % despejado, ningún escaneo tapado) y 01-17 (39 %). Candidatos a sumar: días sin avisos de la temporada seca (`dias_2026.csv`, enero a marzo), por ejemplo 02-02, 02-03 y 03-17; de 02-02 y 03-17 todavía no se ha visto la fase.
 - En febrero, despejado, las dos difieren sobre todo en píxeles despejados y en los dos sentidos (el 02-21, 1 668 píxeles TeraScan sin la nuestra y 2 665 al revés): ahí la diferencia es de reglas, no de fase.
 - Los días con más píxeles de TeraScan sin la nuestra son de hielo: 09-16 (47 800), 10-27 (31 700), 01-14 (21 600), 09-23 (12 900).
 
