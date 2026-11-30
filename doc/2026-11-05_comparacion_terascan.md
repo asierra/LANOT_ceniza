@@ -1,7 +1,7 @@
 # Comparación con la versión de TeraScan
 
 - **Fecha:** 2026-11-05
-- **Estado:** día de prueba (2026-11-02) hecho y explicado; muestra de 16 días evaluada contra los avisos del VAAC; respaldo de TeraScan funcionando (2026-11-30). Fechas de la comparación definitiva elegidas y corridas (2026-11-30); falta evaluarlas y confirmarlas con CENAPRED.
+- **Estado:** día de prueba (2026-11-02) hecho y explicado; muestra de 16 días evaluada contra los avisos del VAAC; respaldo de TeraScan funcionando (2026-11-30). Fechas de la comparación definitiva elegidas, corridas y evaluadas contra el VAAC (2026-11-30); falta confirmarlas con CENAPRED.
 
 ## Por qué
 
@@ -314,6 +314,26 @@ Elegidas de `vaac/dias_2026.csv`, entre los 114 días de 2026 con al menos 200 e
 
 Ya estaban en la muestra 02-21, 10-27, 10-28, 09-07 y 10-05. Los otros 13 (días 048–051, 053, 249, 251, 252, 276, 277, 279, 299 y 302) se corrieron el 2026-11-30 con `scripts/corre_dia.sh`, sin errores (log en `muestra/muestra_20261130.log`). Su producto de TeraScan está en el respaldo, `tahan:/data/ceniza/terascan/centromex/`, no en `comparacion_terascan/terascan/centromex/`. Falta ver qué días tienen nubes de hielo o fase mixta sobre la región (del ACTP).
 
+### Evaluación (2026-11-30)
+
+`evalua_muestra.py` sobre los 29 días de `muestra/` (los 16 de antes y los 13 nuevos), con TeraScan del respaldo (`--terascan /data/ceniza/terascan/centromex`) y los valores de omisión (≥ 1 píxel de las clases 1 a 3 a < 100 km; ±15 min). Salida completa en `muestra/evaluacion_20261130.txt`; `escaneos.csv` se rehízo y el anterior quedó en `escaneos_20261105.csv`. Las copias de `evalua_muestra.py` y `compara_salidas.py` que se usaron están en `scripts/`. Tardó 2.5 min.
+
+Avisos con ceniza vista por el satélite que cada salida ve: TeraScan 39 de 46, reglas de TeraScan sobre nuestros datos 36, la nuestra 33. Con ceniza solo estimada: 5, 4 y 4 de 9.
+
+Escaneos con ceniza a < 100 km del volcán en los días de la comparación definitiva:
+
+| días | escaneos por día | TeraScan | reglas de TeraScan | nuestra |
+|---|---|---|---|---|
+| 17 al 22 de feb. (con ceniza) | 186–223 | 134–175 | 108–177 | 100–177 |
+| 26 al 29 de oct. (con ceniza) | 248–262 | 124–158 | 58–136 | 22–99 |
+| 6 al 9 de sep. (sin avisos) | 204–211 | 90–131 | 3–9 | 7–21 |
+| 3 al 6 de oct. (sin avisos) | 252–263 | 107–208 | 3–12 | 12–42 |
+
+- En el episodio de febrero las tres ven ceniza en casi todos los escaneos y coinciden.
+- En el de octubre la nuestra ve menos; los avisos que no ve son de noche (10-27 07:31, 10-29 04:41 y 10:41 UTC), y ve dos que TeraScan no (10-28 22:51, 10-29 22:46).
+- En los días sin avisos TeraScan ve ceniza junto al volcán en 40 a 80 % de los escaneos; sus reglas sobre nuestros datos, en 1 a 5 %, y la nuestra en 3 a 16 %. Si CENAPRED confirma que no hubo ceniza, las detecciones junto al cráter de TeraScan son falsas alarmas que vienen de sus entradas, no de sus reglas.
+- Lejos del volcán (> 200 km), en esos días sin avisos la nuestra marca de 950 a 6 500 píxeles al día, más que las reglas de TeraScan sobre los mismos datos (270 a 1 430). Falta ver qué son.
+
 ### Solicitud a CENAPRED
 
 Los días son de 00:00 a 23:59 UTC (de 18:00 del día anterior a 17:59 hora del centro de México). Para cada día:
@@ -355,7 +375,7 @@ En los días sin avisos importa sobre todo saber si hubo ceniza, aunque fuera po
 9. Respaldar el producto de TeraScan antes de que se pierda: `operacion/respalda_terascan.sh`, diario, a `tahan:/data/ceniza/terascan/centromex/` (ver `operacion/README.md`). Corre con la cuenta `aguilars` (`lanotadm@tahan` no entra a TeraScan). ~~Comprobar la ruta del origen, primera copia y cron~~ (hecho). Revisado el 2026-11-30:
    - la primera copia corrió el 2026-11-13 a la 01:34 UTC (142 574 archivos); el cron de `aguilars` corre a las 03:17 hora local y del 13 al 30 de noviembre no faltó ninguna corrida y todas dieron `ok`;
    - 146 757 GeoTIFF (171 GB), del 2025-04-07 al 2026-11-30; el respaldo tiene siempre los mismos archivos que el origen. TeraScan deja de 211 a 269 escaneos por día; los que faltan no existen en el origen.
-10. ~~Elegir las fechas de la comparación definitiva~~ (hecho el 2026-11-30; ver "Fechas de la comparación definitiva"). Días corridos el 2026-11-30. Falta evaluarlos, ver la fase de nube de cada día y mandar la solicitud a CENAPRED (punto 5).
+10. ~~Elegir las fechas de la comparación definitiva~~ (hecho el 2026-11-30; ver "Fechas de la comparación definitiva"). Días corridos y evaluados contra el VAAC el 2026-11-30 (ver "Evaluación"). Falta ver la fase de nube de cada día, qué son las falsas alarmas lejanas de la nuestra en los días sin avisos, y mandar la solicitud a CENAPRED (punto 5).
 
 ## Dónde está cada cosa
 
