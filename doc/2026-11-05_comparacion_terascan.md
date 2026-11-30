@@ -1,7 +1,7 @@
 # Comparación con la versión de TeraScan
 
 - **Fecha:** 2026-11-05
-- **Estado:** día de prueba (2026-11-02) hecho y explicado; muestra de 16 días evaluada contra los avisos del VAAC; respaldo de TeraScan funcionando (2026-11-30). Falta elegir las fechas de la comparación definitiva (con mucha ceniza y sin ceniza) y confirmar con CENAPRED.
+- **Estado:** día de prueba (2026-11-02) hecho y explicado; muestra de 16 días evaluada contra los avisos del VAAC; respaldo de TeraScan funcionando (2026-11-30). Fechas de la comparación definitiva elegidas (2026-11-30); falta correrlas y confirmarlas con CENAPRED.
 
 ## Por qué
 
@@ -286,6 +286,50 @@ TeraScan no usa ACTP: su script recibe la máscara de nubes de TeraScan, que sol
 
 **Aplicado en `operacion/procesa_ceniza.sh`** (6 × 4, `TRABAJOS=24`, `PROCESOS_CMIP=16`; se cambian con variables de entorno). Probado en tahan con `BASE` propio: CSPP tardó 41.9 s y el escaneo quedó `ok`. La latencia debería bajar de ~259 a ~236 s, casi la de TeraScan. Instalado en tahan el 2026-11-06 y medido en días completos (ver "Velocidad" y el punto 7 de "Pendiente"). Las corridas de prueba se borraron el 2026-11-12; en `tahan:/data/ceniza/comparacion_terascan/velocidad/cspp/` solo queda `procesa_ceniza_nuevo.sh`.
 
+## Fechas de la comparación definitiva (2026-11-30)
+
+Elegidas de `vaac/dias_2026.csv`, entre los 114 días de 2026 con al menos 200 escaneos de L2 con ACTP y de TeraScan (el resumen llega al 2026-11-04; después la operación borra el ACTP). El número de avisos no mide la cantidad de ceniza: el VAAC emite uno cada ~6 h mientras la nube se ve, así que dice cuánto dura la emisión.
+
+**Con ceniza:** los dos episodios más largos con ceniza vista por el satélite.
+
+| día | avisos con `OBS VA CLD` / total | horas de observación (UTC) |
+|---|---|---|
+| 2026-02-17 | 3 / 5 | 05:20 12:51 18:06 |
+| 2026-02-18 | 0 / 0 | ninguno: día sin avisos en medio del episodio; se incluye para ver qué dice CENAPRED |
+| 2026-02-19 | 3 / 4 | 13:16 15:16 22:36 |
+| 2026-02-20 | 4 / 4 | 04:36 09:31 15:11 20:56 |
+| 2026-02-21 | 5 / 5 | 00:06 05:56 11:56 17:51 23:26 |
+| 2026-02-22 | 3 / 4 | 05:21 11:26 17:06 |
+| 2026-10-26 | 2 / 3 | 14:01 |
+| 2026-10-27 | 3 / 4 | 01:41 07:31 13:21 |
+| 2026-10-28 | 4 / 5 | 06:46 12:21 18:06 22:51 |
+| 2026-10-29 | 3 / 4 | 04:41 10:41 22:46 |
+
+**Sin ceniza:** el centro de las dos rachas más largas sin ningún aviso (del 4 al 11 de septiembre y del 29 de septiembre al 9 de octubre).
+
+| días | días sin avisos alrededor |
+|---|---|
+| 2026-09-06 a 09-09 | 09-08: 6 antes y 6 después |
+| 2026-10-03 a 10-06 | 10-04: 7 antes y 7 después |
+
+Ya están en la muestra 02-21, 10-28, 09-07 y 10-05; los demás se corren con `scripts/corre_dia.sh JJJ`. Falta ver qué días tienen nubes de hielo o fase mixta sobre la región (del ACTP).
+
+### Solicitud a CENAPRED
+
+Los días son de 00:00 a 23:59 UTC (de 18:00 del día anterior a 17:59 hora del centro de México). Para cada día:
+
+1. ¿Hubo emisiones con ceniza? Hora (UTC o local, indicando cuál), tipo (exhalación, explosión, emisión continua), altura y dirección de la pluma si se conocen, y cómo se confirmó (cámara, sismo, caída de ceniza, observador).
+2. ¿Hubo exhalaciones de vapor o gas sin ceniza, o "ligeras cantidades de ceniza"?
+3. ¿Hubo nubes sobre el volcán que impidieran verlo?
+
+| grupo | días (UTC) |
+|---|---|
+| con ceniza | 2026-02-17 al 02-22; 2026-10-26 al 10-29 |
+| sin avisos del VAAC | 2026-09-06 al 09-09; 2026-10-03 al 10-06 |
+| de la muestra | 2026-11-02 (sin avisos y con detecciones junto al cráter) |
+
+En los días sin avisos importa sobre todo saber si hubo ceniza, aunque fuera poca: TeraScan y la nuestra ven ceniza junto al cráter en días sin avisos y no se sabe si es real.
+
 ## Pendiente
 
 1. ~~Comprobar que la diferencia del LAP viene de la máscara de nubes~~ (hecho el 2026-11-05: la máscara explica la diferencia con las reglas de TeraScan en Python; la diferencia con `classify_ash` es la regla de fase).
@@ -311,7 +355,7 @@ TeraScan no usa ACTP: su script recibe la máscara de nubes de TeraScan, que sol
 9. Respaldar el producto de TeraScan antes de que se pierda: `operacion/respalda_terascan.sh`, diario, a `tahan:/data/ceniza/terascan/centromex/` (ver `operacion/README.md`). Corre con la cuenta `aguilars` (`lanotadm@tahan` no entra a TeraScan). ~~Comprobar la ruta del origen, primera copia y cron~~ (hecho). Revisado el 2026-11-30:
    - la primera copia corrió el 2026-11-13 a la 01:34 UTC (142 574 archivos); el cron de `aguilars` corre a las 03:17 hora local y del 13 al 30 de noviembre no faltó ninguna corrida y todas dieron `ok`;
    - 146 757 GeoTIFF (171 GB), del 2025-04-07 al 2026-11-30; el respaldo tiene siempre los mismos archivos que el origen. TeraScan deja de 211 a 269 escaneos por día; los que faltan no existen en el origen.
-10. Elegir las fechas de la comparación definitiva: días con mucha ceniza y días sin ceniza. Ya hay producto de TeraScan respaldado desde abril de 2025; los días sin ceniza tienen que confirmarse con CENAPRED (punto 5), porque «sin avisos del VAAC» no quiere decir «sin ceniza».
+10. ~~Elegir las fechas de la comparación definitiva~~ (hecho el 2026-11-30; ver "Fechas de la comparación definitiva"). Falta correr los días que no están en la muestra, ver la fase de nube de cada día y mandar la solicitud a CENAPRED (punto 5).
 
 ## Dónde está cada cosa
 
