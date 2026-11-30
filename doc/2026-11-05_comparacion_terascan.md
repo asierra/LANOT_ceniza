@@ -379,7 +379,7 @@ En los días sin avisos importa sobre todo saber si hubo ceniza, aunque fuera po
 
 ## Dónde está cada cosa
 
-Los datos de la comparación no están en el repositorio. Están en **tahan:/data/ceniza/comparacion_terascan/** (grupo `ash`), que se ve desde cualquier máquina con acceso a tahan:
+Los datos de la comparación no están en el repositorio. Están en **tahan:/data/ceniza/comparacion_terascan/** (grupo `ash`), que se ve desde cualquier máquina con acceso a tahan. El producto completo de TeraScan (respaldo diario, desde el 2025-04-07) está aparte, en **tahan:/data/ceniza/terascan/centromex/**.
 
 | carpeta | contenido |
 |---|---|
@@ -387,8 +387,8 @@ Los datos de la comparación no están en el repositorio. Están en **tahan:/dat
 | `vaac/` | avisos del VAAC (`avisos/`, `avisos_popocatepetl.csv`), `dias_2026.csv`, y disponibilidad de L1b y L2 en tahan |
 | `l2/` | una carpeta por día (`2026jjj/`) con enlaces a los L2 de `/depot` (los 8 productos que usa `reglas_terascan.py`) |
 | `piloto_20261102/` | día de prueba: salidas de la operación (`nuestra/`), de `reglas_terascan.py` con R04 0.3 y 0.003 y con las tres máscaras, y la fase ACTP en la rejilla de TeraScan (`fase/`) |
-| `muestra/` | los 16 días (`2026jjj/terascan_py`, `2026jjj/nuestra`), `dias.txt`, `escaneos.csv` |
-| `scripts/` | `corre_dia.sh` (corre la muestra de un día), `fase_en_rejilla.py`, y la copia de `reglas_terascan.py` que se usó |
+| `muestra/` | 29 días (`2026jjj/terascan_py`, `2026jjj/nuestra`): los 16 de `dias.txt` y los 13 de la comparación definitiva (2026-11-30, `muestra_20261130.log`); `escaneos.csv` (de los 29; el de los 16 en `escaneos_20261105.csv`); `evaluacion_20261130.txt` |
+| `scripts/` | `corre_dia.sh` (corre la muestra de un día), `fase_en_rejilla.py`, y las copias de `reglas_terascan.py`, `evalua_muestra.py` y `compara_salidas.py` que se usaron |
 | `velocidad/` | tiempos de TeraScan y de la operación del 2026-11-04; pruebas de CSPP (`cspp/`) y del paso de ceniza (`detect_ash/`) |
 
-Para correr la muestra de otro día: `scripts/corre_dia.sh JJJ`, con `JJJ` el día juliano de 2026. Para evaluarla, desde cualquier máquina con el repositorio y acceso a esa carpeta: `herramientas/evalua_muestra.py --terascan .../terascan/centromex --muestra .../muestra --avisos .../vaac/avisos_popocatepetl.csv`.
+Para correr la muestra de otro día: `scripts/corre_dia.sh JJJ`, con `JJJ` el día juliano de 2026. Para evaluarla, desde cualquier máquina con el repositorio y acceso a esa carpeta: `herramientas/evalua_muestra.py --terascan /data/ceniza/terascan/centromex --muestra .../muestra --avisos .../vaac/avisos_popocatepetl.csv` (el respaldo tiene todos los días; `comparacion_terascan/terascan/centromex/` solo los 16 primeros). En tahan, con `/opt/lanot/ceniza/.venv/bin/python` y las copias de `scripts/`, porque `herramientas/` no se instala.
