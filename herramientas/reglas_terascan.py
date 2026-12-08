@@ -106,12 +106,13 @@ def procesa(carpeta, instante, plantilla, salida, eph, ts, r04_min, mascara="bcm
             nube = np.zeros(c04.shape, np.uint8)
 
     lon, lat = Transformer.from_crs(crs_goes, "EPSG:4326", always_xy=True).transform(*np.meshgrid(x[xs], y[ys]))
-    validos = (np.isfinite(c04) & np.isfinite(c07) & np.isfinite(c11) & np.isfinite(c13) & np.isfinite(c15)
+    # Sin C04: classify_ash lo exige solo en los bloques que lo usan (como en la operación).
+    validos = (np.isfinite(c07) & np.isfinite(c11) & np.isfinite(c13) & np.isfinite(c15)
                & np.isfinite(fase) & np.isfinite(lon) & np.isfinite(lat))
     sza = detect_ash.get_sun_zenith_angle(lat, lon, inicio, eph, ts)
 
     ts_py = reglas_terascan(c04, c07, c11, c13, c14, c15, nube, sza, r04_min)
-    ts_py[~(validos & np.isfinite(c14))] = SIN_DATOS
+    ts_py[~(validos & np.isfinite(c04) & np.isfinite(c14))] = SIN_DATOS
     nuestra = detect_ash.classify_ash(c04, c07, c11, c13, c15, fase, sza, validos)
 
     res = abs(x[1] - x[0])

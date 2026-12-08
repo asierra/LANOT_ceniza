@@ -96,6 +96,35 @@ def test_sin_datos():
     assert pixel(-0.5, 0.5, 3, NOCHE, valido=False) == 255
 
 
+# --- C04 sin dato (NaN) -----------------------------------------------------------------
+# Solo deja el píxel sin datos en los bloques que usan R1.37 (día y crepúsculo en el
+# Popocatépetl). De noche el CMIP de C04 trae NaN en ~15 % de los píxeles y antes se
+# perdían (doc/2026-12-08_mascara_c04.md).
+
+def test_noche_sin_c04_se_clasifica():
+    assert pixel(-0.5, 0.5, 3, NOCHE, c04=np.nan) == 1
+    assert pixel(0.5, -0.2, 3, NOCHE, c04=np.nan) == 2
+    assert pixel(1.5, 0.5, 3, NOCHE, c04=np.nan) == 0
+
+
+@pytest.mark.parametrize("sza", [CREPUSCULO, DIA])
+def test_dia_y_crepusculo_sin_c04_quedan_sin_datos(sza):
+    assert pixel(-0.5, 0.5, 3, sza, c04=np.nan) == 255
+    assert pixel(1.5, 0.5, 3, sza, c04=np.nan) == 255
+
+
+def test_sin_c04_cuenta_solo_donde_el_perfil_usa_r137():
+    import dataclasses
+    from detect_ash import perfil_por_omision
+    p = perfil_por_omision()
+    pruebas = tuple((k, dataclasses.replace(u, r137_min=None)) for k, u in p.pruebas)
+    sin_r137 = dataclasses.replace(p, pruebas=pruebas)
+    a = lambda v: np.array([[v]], dtype=np.float32)
+    c = classify_ash(c04=a(np.nan), c07=a(253), c11=a(250.5), c13=a(250), c15=a(250.5),
+                     phase=a(SIN_FASE), sza=a(DIA), valid_data_mask=np.array([[True]]), perfil=sin_r137)
+    assert int(c[0, 0]) == 1
+
+
 # --- Kernel estadístico ---------------------------------------------------------------
 
 def test_kernel_ceniza_confirmada():

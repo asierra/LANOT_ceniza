@@ -877,6 +877,12 @@ def classify_ash(c04, c07, c11, c13, c15, phase, sza, valid_data_mask, perfil=No
     # doc/2026-10-19_plan_mejoras_operacion.md).
     ceniza[(ceniza == 0) & np.isin(phase, p.fases_nube)] = NUBE
 
+    # C04 (R1.37) solo hace falta en los bloques cuyas pruebas lo usan (en el Popocatépetl:
+    # día y crepúsculo). Ahí, sin C04 el píxel queda sin datos; de noche se clasifica igual.
+    usa_c04 = [any(p.prueba(b, c).r137_min is not None for c in ("ca", "hap")) for b in BLOQUES]
+    necesita_c04 = np.select([mask_noche, mask_crepusculo, mask_dia], usa_c04, default=False)
+    valid_data_mask = valid_data_mask & (np.isfinite(c04) | ~necesita_c04)
+
     # Marcar píxeles sin datos válidos como 255 (nodata)
     ceniza[~valid_data_mask] = SIN_DATOS
 
@@ -1055,11 +1061,13 @@ def process_instant(data_path, instant_info, output_path, clip_region=None, use_
     
     logger.debug(f"Forma de los arrays cargados: {c07.shape}")
     
-    # Crear máscara de datos válidos (píxeles que tienen datos en todas las bandas)
-    # Si alguna banda tiene NaN, el píxel se marcará como sin datos
+    # Máscara de datos válidos: si alguna banda tiene NaN, el píxel queda sin datos. C04 no
+    # entra aquí: solo hace falta en los bloques que usan R1.37, y eso lo decide
+    # classify_ash. De noche el CMIP de C04 trae NaN en ~15 % de los píxeles y el bloque
+    # de noche no lo usa (doc/2026-12-08_mascara_c04.md).
     valid_data_mask = (
-        np.isfinite(c04) & np.isfinite(c07) & np.isfinite(c11) & 
-        np.isfinite(c13) & np.isfinite(c15) & 
+        np.isfinite(c07) & np.isfinite(c11) &
+        np.isfinite(c13) & np.isfinite(c15) &
         np.isfinite(phase)
     )
     

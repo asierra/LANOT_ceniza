@@ -11,3 +11,4 @@ Registro de planes y decisiones importantes, con fecha y justificación. Cada ar
 | 2026-10-21 | [Umbrales configurables por volcán (perfiles)](2026-10-21_perfiles_umbrales.md) | perfiles y prueba hechos; plan de 4 commits: 1 a 3 hechos; instalado en tahan; pendiente el 4 (dominio) |
 | 2026-10-23 | [Reunión con Víctor: algoritmo, artículo y software](2026-10-23_reunion_victor.md) | hecha; P10, P11 y superenfriada sin cambios |
 | 2026-11-05 | [Comparación con la versión de TeraScan](2026-11-05_comparacion_terascan.md) | día de prueba y muestra del VAAC hechos; respaldo de TeraScan funcionando; fechas de la comparación definitiva evaluadas contra el VAAC y con su fase de nube; faltan días sin avisos despejados y CENAPRED |
+| 2026-12-08 | [Máscara de datos válidos: C04 solo donde se usa](2026-12-08_mascara_c04.md) | corregido y probado; falta instalar en tahan |
