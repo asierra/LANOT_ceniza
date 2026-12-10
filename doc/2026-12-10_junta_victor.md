@@ -10,7 +10,7 @@
 1. **Para decidir:** si el producto de ceniza oficial pasa de TeraScan a la cadena de tahan, que lleva desde el 2026-10-20 corriendo sin fallas.
 2. **Lo que dice la comparación:** las dos salidas no difieren por errores sino por criterio. TeraScan ve más avisos del VAAC, pero también marca ceniza junto al volcán en la mitad de los escaneos de días sin avisos y tiene muchas falsas alarmas lejos del volcán. La nuestra es más conservadora: se le escapan avisos de noche y emisiones ligeras, y bajo nube mixta tiene falsas alarmas propias.
 3. **Sin referencia independiente no se puede decir cuál acierta más.** Hace falta CENAPRED; la solicitud está lista para enviarse.
-4. **Preguntas sobre el algoritmo** (sección 4): R04, LAP, HAP bajo nube mixta y si TeraScan sigue siendo la referencia.
+4. **Preguntas sobre el algoritmo** (sección 4): R04, LAP, HAP bajo nube mixta y si TeraScan sigue siendo la referencia. Pasar el HAP bajo nube mixta a sin ceniza, medido en la muestra, cuesta 1 aviso de 46 y quita del 50 al 78 % de las falsas alarmas lejanas de septiembre y octubre (4.3).
 
 Ceniza = clases 1 a 3 (CA, HAP, LAP). "Ve ceniza" = al menos 1 píxel a menos de 100 km del volcán. Un aviso del VAAC "se ve" si hay ceniza en algún escaneo a ±15 min de la hora de observación. Muestra: 31 días de 2026, 7 277 escaneos con las tres salidas, corrida el 2026-12-10 con la versión instalada en tahan (`c46d24d`).
 
@@ -127,7 +127,23 @@ En TeraScan, R04 está en porcentaje (comprobado: con 0.003 coinciden 30 de 31 p
 
 En la junta del 2026-10-23 se decidió dejar la tabla de fase sin cambios: el HAP sigue HAP bajo nube mixta y superenfriada, aunque el texto del artículo dice que pasa a sin ceniza (en las 63 escenas del artículo eran 7 píxeles). El 03-17 son cientos de píxeles: la nuestra ve ceniza junto al volcán en la mitad de los escaneos de un día sin avisos, casi todo HAP bajo nube mixta.
 
-**¿Se revisa esa regla?** Es un cambio solo del perfil (`perfiles/popocatepetl.toml`, `[fase]`, `hap.mixta`). Antes de decidir conviene medirlo en la muestra: cuántos avisos se pierden y cuántas detecciones del 03-17 desaparecen.
+**¿Se revisa esa regla?** Es un cambio solo del perfil (`perfiles/popocatepetl.toml`, `[fase]`, `hap.mixta`).
+
+**Medido el 2026-12-10** con `hap.mixta = "sin_ceniza"` en los 19 días de la muestra con avisos del VAAC, más el 03-17 (`tahan:/data/ceniza/comparacion_terascan/muestra_hap_mixta/`, con `reglas_terascan.py --perfil`; ~10 min):
+
+| | perfil actual | HAP bajo mixta → sin ceniza |
+|---|---|---|
+| avisos con ceniza vista por el satélite (de 46) | 34 | 33 (se pierde 02-17 05:20, de noche) |
+| avisos con ceniza solo estimada (de 9) | 4 | 4 |
+| 03-17: escaneos con ceniza junto al volcán (de 235) | 125 | 75 (reglas de TeraScan: 19) |
+| 03-17: píxeles a > 200 km | 4 244 | 2 654 |
+| septiembre y octubre con avisos: píxeles a > 200 km por día | 752–7 364 | 332–2 108 |
+| febrero y marzo con avisos: escaneos con ceniza junto al volcán | 46–182 por día | baja de 0 a 12 por día |
+
+- **Cuesta un aviso de 46 y quita del 50 al 78 % de las falsas alarmas lejanas de septiembre y octubre** (09-01, de 3 476 a 1 042; 10-27, de 3 616 a 796; 10-28, de 7 364 a 2 108). En febrero, despejado, casi no cambia nada.
+- **El 03-17 baja de 125 a 75 escaneos, pero sigue muy por encima de las reglas de TeraScan (19).** La nube mixta explica parte; el resto no se ha visto (pueden ser HAP bajo agua que pasa a LAP, o despejado).
+- No se corrieron los días sin avisos bajo hielo (6 al 9 de septiembre y 3 al 6 de octubre). Ahí las falsas alarmas lejanas probablemente también bajan.
+- Coincide con el texto del artículo, que ya dice que el HAP bajo nube mixta pasa a sin ceniza.
 
 ### 4.4 LAP como prueba propia
 
@@ -163,6 +179,7 @@ Lista en `doc/2026-11-05_comparacion_terascan.md`, "Solicitud a CENAPRED". Para 
 En `tahan:/data/ceniza/comparacion_terascan/`:
 
 - `muestra_20261210/`: la muestra vigente (31 días), con `evaluacion_20261210.txt` y `fase_20261210.txt`;
+- `muestra_hap_mixta/`: la prueba de la pregunta 4.3 (19 días, perfil con `hap.mixta = "sin_ceniza"`), con `evaluacion.txt` y `evaluacion_referencia.txt` (los mismos días con el perfil actual);
 - `vaac/`: los avisos;
 - `muestra/`: la muestra del 2026-11-30, antes de la corrección de C04.
 
