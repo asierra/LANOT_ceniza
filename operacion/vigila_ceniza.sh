@@ -17,7 +17,7 @@ set -uo pipefail
 
 L1B_DIR=${L1B_DIR:-/data1/input/abi/l1b/conus}
 BASE=${BASE:-/data/ceniza/oper}
-RECORTE=${RECORTE-ashpapergeo}
+RECORTE=${RECORTE-centromexgeo}
 SALIDA=${SALIDA:-$BASE/${RECORTE:-conus}}
 CSV=$BASE/latencia_ceniza.csv
 ESTADO_DIR=$BASE/state

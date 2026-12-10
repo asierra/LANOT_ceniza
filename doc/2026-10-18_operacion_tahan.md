@@ -33,7 +33,7 @@ Dónde se iba el tiempo (escaneo de 17:21 UTC del 2026-10-18):
 1. **Una cadena aparte, en tahan, sin tocar la de cirrus.** cirrus sigue generando todos los productos L2. tahan lee las L1b y el caché dinámico de CSPP del `/data` de cirrus (montado como `/data1`) y corre CSPP solo con `cmi,acm,actp` en 4 segmentos, con su propio caché temporal.
 2. **Recoger antes las L1b.** En cirrus, `trae_abi.sh conus` pasó de x5:00 a x4:20 (la última banda llega a la estación entre x4:10 y x4:15). En tahan, la ceniza corre a las x4:30, con un respaldo a las x5:10.
 3. **Instalación propia** en `/opt/lanot/ceniza` (ambiente de Python del sistema, sin conda ni cuentas personales), desde un clon en `~/src` con `operacion/instala.sh`. No se copian scripts directamente a los servidores.
-4. **Producto:** al principio, el GeoTIFF CONUS completo. Desde el 2026-10-19 (`feb5241`), solo el recorte de la región del artículo en lat/lon (`ashpapergeo`), guardado en tahan; dónde se publica queda pendiente.
+4. **Producto:** al principio, el GeoTIFF CONUS completo. Desde el 2026-10-19 (`feb5241`), solo el recorte de la región del artículo en lat/lon (`ashpapergeo`), guardado en tahan; dónde se publica queda pendiente. Desde el 2026-12-10, el recorte del centro de México en lat/lon (`centromexgeo`), que es una de las regiones acordadas en la junta con Víctor (`2026-12-10_junta_victor.md`).
 
 ## Resultado
 

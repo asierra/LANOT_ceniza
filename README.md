@@ -125,10 +125,10 @@ lanot-detect-ash --instant 20191001731 --clip popocatepetlgeo --output /data/res
   - **Por defecto**: `./ceniza_[instante].tif`
 - `--clip`: Región para recortar el resultado. Opciones disponibles:
   - `centromex`: Centro de México (proyección GOES nativa)
-  - `centromexgeo`: Centro de México (reproyectado a lat/lon EPSG:4326)
+  - `centromexgeo`: Centro de México (reproyectado a lat/lon EPSG:4326; la que usa la operación en tahan)
   - `popocatepetl`: Región del Popocatépetl (proyección GOES nativa)
   - `popocatepetlgeo`: Región del Popocatépetl (reproyectado a lat/lon EPSG:4326)
-  - `ashpaper`, `ashpapergeo`: Región del artículo (la que usa la operación en tahan)
+  - `ashpaper`, `ashpapergeo`: Región del artículo
   - `perfil`, `perfilgeo`: La región del perfil elegido con `--perfil`. Si es un polígono (3 o más puntos), lo que queda fuera se marca sin datos (255)
   - Sin `--clip` se procesa el dominio completo
 - `--geo`: Reproyecta a lat/lon la región de `--clip`; es lo mismo que el sufijo `geo`

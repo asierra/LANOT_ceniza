@@ -27,7 +27,7 @@ Python ≥ 3.11 (`tomllib`). En tahan, la operación usa el Python 3.12 del sist
   - `process_instant`: lectura, recorte, reproyección y escritura del GeoTIFF;
   - `main`: la línea de comandos.
 - `perfiles/*.toml`: umbrales, tabla de fase y región por volcán. `popocatepetl.toml` es el de omisión y el que usa la operación. `villarrica.toml` es un ejemplo sin calibrar. Se instalan con el paquete (`pyproject.toml`, `include`).
-- `operacion/`: cadena de baja latencia en tahan (CSPP Geo y luego `lanot-detect-ash --clip ashpapergeo`). Se instala en `/opt/lanot/ceniza` con `operacion/instala.sh`. Ver `operacion/README.md`.
+- `operacion/`: cadena de baja latencia en tahan (CSPP Geo y luego `lanot-detect-ash --clip centromexgeo`). Se instala en `/opt/lanot/ceniza` con `operacion/instala.sh`. Ver `operacion/README.md`.
 - `herramientas/`:
   - `corre_version.sh` y `compara_salidas.py` comparan las salidas de dos commits (`compara_salidas.py` lee también los GeoTIFF de TeraScan);
   - `reglas_terascan.py` aplica las reglas de TeraScan y `classify_ash` a los mismos L2; `compara_terascan.py` dibuja el mapa de diferencias de un instante (requiere matplotlib);

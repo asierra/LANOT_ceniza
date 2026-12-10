@@ -15,9 +15,9 @@
 # Configuración. Todo se puede cambiar con variables de entorno (por ejemplo, en el crontab).
 L1B_DIR=${L1B_DIR:-/data1/input/abi/l1b/conus}         # L1b CONUS de cirrus (su /data en /data1)
 BASE=${BASE:-/data/ceniza/oper}                        # trabajo, caché temporal, salida y CSV
-# Región de detect_ash.py (--clip). ashpapergeo: la región del artículo, en lat/lon (EPSG:4326).
+# Región de detect_ash.py (--clip). centromexgeo: el centro de México, en lat/lon (EPSG:4326).
 # RECORTE= (vacío) genera el GeoTIFF CONUS completo, en proyección GOES (~1 s más por escaneo).
-RECORTE=${RECORTE-ashpapergeo}
+RECORTE=${RECORTE-centromexgeo}
 SALIDA=${SALIDA:-$BASE/${RECORTE:-conus}}              # GeoTIFF de ceniza
 TCACHE=$BASE/aitf_temporal_cache                       # caché temporal propio de CSPP
 CSV=$BASE/latencia_ceniza.csv
