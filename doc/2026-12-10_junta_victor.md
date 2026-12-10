@@ -1,7 +1,7 @@
 # Junta con Víctor: mudar la operación y comparación con TeraScan
 
 - **Fecha:** 2026-12-10, 12:00 (hora del centro de México)
-- **Estado:** preparada; pendiente de la junta
+- **Estado:** hecha; acuerdos al final. Recorte centromex en operación (2026-12-10); faltan las otras regiones, las RGB y la fase de nube sin CSPP
 - **Preparado por:** Alejandro Aguilar Sierra
 - **Detalle:** `doc/2026-11-05_comparacion_terascan.md` (comparación, sobre todo "Muestra con la versión instalada (2026-12-10)"), `doc/2026-12-08_mascara_c04.md` (corrección de C04) y `doc/2026-10-18_operacion_tahan.md` (operación)
 
@@ -187,4 +187,15 @@ Producto de TeraScan en `tahan:/data/ceniza/terascan/centromex/`.
 
 ## Acuerdos
 
-(Se llenan después de la junta.)
+Lo que falta de cada acuerdo está en `doc/2026-12-10_acuerdos_pendientes.md`.
+
+1. **TeraScan no es una referencia** (pregunta 4.1). Se queda corriendo por tiempo indefinido; el respaldo diario sigue.
+2. **Se pone operativa nuestra implementación** (sección 1.2).
+3. **Regiones nuestras:** centromex, popo y colima, y una región sur cada 10 minutos. Para cada región se hacen la ceniza y las RGB de ceniza y de SO₂.
+   - Hecho el 2026-12-10: la operación en tahan pasó de `ashpapergeo` a `centromexgeo` (`69764fe`); la salida está en `/data/ceniza/oper/centromexgeo/` desde el escaneo de las 19:06 UTC.
+   - Falta: popo, colima y sur (la región sur y colima no están en `CLIP_REGIONS`), y las RGB.
+4. **Víctor pasa los scripts** que generan las RGB de ceniza y de SO₂ de TeraScan.
+5. **Comparar las RGB de TeraScan con las de hpsv** y ver por qué se pierde resolución.
+6. **Objetivo de la implementación:** dejar de usar CSPP; encontrar un algoritmo propio para la fase de nube.
+
+Sin acuerdo registrado en las notas: R04 (4.2), HAP bajo nube mixta (4.3), LAP como prueba propia (4.4), la clase nube en la evaluación (4.5), las escenas nocturnas del artículo (4.6), quién avisa a los usuarios y quién manda la solicitud a CENAPRED. La solicitud está redactada (2026-12-10), falta la firma.
