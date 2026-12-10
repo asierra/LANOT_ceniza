@@ -7,7 +7,7 @@ Sirve para separar, al comparar con TeraScan, lo que cambia por las reglas de lo
 por los datos de entrada. Escribe dos carpetas en DIR:
 
     terascan_py/ceniza_INSTANTE.tif   reglas de TeraScan sobre nuestros L2
-    nuestra/ceniza_INSTANTE.tif       classify_ash (perfil del Popocatépetl) sobre los mismos datos
+    nuestra/ceniza_INSTANTE.tif       classify_ash (perfil de --perfil, Popocatépetl por omisión) sobre los mismos datos
 
 Las reglas son las del script de TeraScan `ash_new_m8_altura` (agosto de 2024; copia en
 tahan:/data/ceniza/comparacion_terascan/terascan/ y descripción en doc/2026-11-05_comparacion_terascan.md):
@@ -70,7 +70,7 @@ def lee_cmi(ruta, ys, xs):
         return ds["CMI"].data[ys, xs]
 
 
-def procesa(carpeta, instante, plantilla, salida, eph, ts, r04_min, mascara="bcm"):
+def procesa(carpeta, instante, plantilla, salida, eph, ts, r04_min, mascara="bcm", perfil=None):
     archivos, faltan = detect_ash.busca_archivos(carpeta, instante, detect_ash.PRODUCTOS + ["C14"])
     acm = sorted(carpeta.glob(f"*_ABI-L2-ACM?-*_s{instante}*.nc"))
     if faltan or not acm:
@@ -113,7 +113,7 @@ def procesa(carpeta, instante, plantilla, salida, eph, ts, r04_min, mascara="bcm
 
     ts_py = reglas_terascan(c04, c07, c11, c13, c14, c15, nube, sza, r04_min)
     ts_py[~(validos & np.isfinite(c04) & np.isfinite(c14))] = SIN_DATOS
-    nuestra = detect_ash.classify_ash(c04, c07, c11, c13, c15, fase, sza, validos)
+    nuestra = detect_ash.classify_ash(c04, c07, c11, c13, c15, fase, sza, validos, perfil)
 
     res = abs(x[1] - x[0])
     origen = rasterio.transform.from_origin(x[xs][0] - res / 2, y[ys][0] + res / 2, res, res)
@@ -141,6 +141,8 @@ def main():
     ap.add_argument("--r04", type=float, default=0.3, help="umbral de R04 de TeraScan (0.3; 0.003 si es porcentaje)")
     ap.add_argument("--nube", choices=["bcm", "acm3", "ninguna"], default="bcm",
                     help="máscara de nubes de CSPP en lugar de la de TeraScan (por omisión, bcm)")
+    ap.add_argument("--perfil", default=detect_ash.PERFIL_POR_OMISION,
+                    help="perfil de umbrales de la salida nuestra: nombre o ruta TOML (por omisión, popocatepetl)")
     ap.add_argument("instantes", nargs="+")
     args = ap.parse_args()
 
@@ -150,10 +152,11 @@ def main():
 
     with rasterio.open(args.plantilla) as d:
         plantilla = {"bounds": d.bounds, "shape": d.shape, "transform": d.transform}
+    perfil = detect_ash.carga_perfil(args.perfil)
     eph, ts = detect_ash.carga_efemerides()
     for n, inst in enumerate(instantes, 1):
         try:
-            procesa(args.l2, inst, plantilla, args.salida, eph, ts, args.r04, args.nube)
+            procesa(args.l2, inst, plantilla, args.salida, eph, ts, args.r04, args.nube, perfil)
             print(f"[{n}/{len(instantes)}] {inst}")
         except Exception as e:  # que un instante malo no detenga el resto
             print(f"[{n}/{len(instantes)}] {inst}: ERROR {e}", file=sys.stderr)
