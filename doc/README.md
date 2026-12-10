@@ -12,3 +12,4 @@ Registro de planes y decisiones importantes, con fecha y justificación. Cada ar
 | 2026-10-23 | [Reunión con Víctor: algoritmo, artículo y software](2026-10-23_reunion_victor.md) | hecha; P10, P11 y superenfriada sin cambios |
 | 2026-11-05 | [Comparación con la versión de TeraScan](2026-11-05_comparacion_terascan.md) | día de prueba y muestra del VAAC hechos; respaldo de TeraScan funcionando; fechas de la comparación definitiva evaluadas contra el VAAC y con su fase de nube; muestra rehecha con la versión instalada (2026-12-10); falta CENAPRED |
 | 2026-12-08 | [Máscara de datos válidos: C04 solo donde se usa](2026-12-08_mascara_c04.md) | corregido e instalado en tahan (2026-12-08) |
+| 2026-12-10 | [Junta con Víctor: mudar la operación y comparación con TeraScan](2026-12-10_junta_victor.md) | preparada; pendiente de la junta |
