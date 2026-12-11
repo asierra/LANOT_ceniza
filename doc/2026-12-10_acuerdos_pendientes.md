@@ -58,9 +58,14 @@ Acordado: comparar y ver por qué se pierde resolución. Necesita los scripts de
 Revisado el 2026-12-11 en goesproc con un instante (2026-12-10, 18:06 UTC, centromex): **los datos no pierden resolución; la pérdida está en la imagen que se publica.**
 
 - **Remapeo:** `grb.abi.ash.rgb.new.recote.centromex` (`simple_remap`, vecino más cercano, `sensor_resolution: yes`, cover `cenizas_1km`) deja centromex en 719×432 píxeles de ~0.0186°, unos 2 km, la resolución nativa del ABI. Nuestra salida usa 0.02°.
-- **JPG:** la receta `/opt/terascan/pass/products/ceniza_CENTROMEX_RGB_2.trf` (y `ceniza_CENTROMEX_SO2_2.trf`) dibuja en un lienzo de 1590×855 y exporta a 1000×1000. La imagen de 719×432 queda reescalada a un cuadrado, deformada y con compresión JPG. Es la explicación más probable de la pérdida que se ve.
+- **JPG:** la receta `/opt/terascan/pass/products/ceniza_CENTROMEX_RGB_2.trf` (y `ceniza_CENTROMEX_SO2_2.trf`) dibuja en un lienzo de 1590×855 y exporta a 1000×1000. Corregido el 2026-12-11 al ver las imágenes: no se deforma, conserva la proporción con franjas negras arriba y abajo. Centromex se amplía ×1.4 y popo ×6, en popo sin interpolar, así que sus píxeles se ven nítidos.
 - **"GeoTIFF" RGB:** `products/exportadas/geotiff/cenizas2/<región>/*.RGB_SO2.tif` (`simple_rgb`, `image_format: geotiff`) es en realidad un PNG con extensión `.tif`, sin georreferencia. Solo se exporta la de SO₂; la de ceniza sale únicamente en JPG (`products/images/ceniza2/<región>/*.RGB_Ceniza.jpg`).
-- **Pendiente:** comparar contra la RGB de hpsv del mismo instante y región, cuando se generen para centromex (punto 2). Lo revisado es un solo instante.
+- **Comparación con las nuestras (2026-12-11, escaneo de las 23:36 UTC, centromex y popo; láminas en el documento para Víctor «Ceniza: avance del 11 de diciembre de 2026»):** quien pierde nitidez son las nuestras, no las de TeraScan.
+  - hpsv reproyecta las RGB a lat/lon (`-G`) con interpolación bilineal, fija en `src/reprojection.c`; el vecino más cercano solo lo usa con imágenes de un canal. Las nuestras salen suavizadas aunque mapdrawer amplíe después con `--resample nearest` (comprobado: en PNG los bloques ampliados son exactos).
+  - El JPG de mapdrawer suaviza algo más; un PNG pesa lo mismo (~70 KB en popo) y no pierde nitidez.
+  - Una prueba con hpsv sin `-G` y reproyección por vecino más cercano da píxeles nítidos, como los de TeraScan. Se hizo con gdalwarp solo para verlo: **la operación no debe depender de GDAL** (decisión del 2026-12-11). Lo que falte se implementa en hpsv (vecino más cercano al reproyectar RGB) o en mapdrawer.
+  - mapdrawer con `--o_crs` hoy no sirve para esto: sale RGBA y no lo guarda en JPG, y no aplica `--clip`.
+  - Con la RGB en la misma malla que la ceniza (0.02° exactos sobre el rectángulo de la región), las dos quedarían alineadas píxel a píxel.
 
 ## 4. Fase de nube sin CSPP
 
