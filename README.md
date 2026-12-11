@@ -128,6 +128,8 @@ lanot-detect-ash --instant 20191001731 --clip popocatepetlgeo --output /data/res
   - `centromexgeo`: Centro de México (reproyectado a lat/lon EPSG:4326; la que usa la operación en tahan)
   - `popocatepetl`: Región del Popocatépetl (proyección GOES nativa)
   - `popocatepetlgeo`: Región del Popocatépetl (reproyectado a lat/lon EPSG:4326)
+  - `colima`, `colimageo`: Región del volcán de Colima
+  - `sur`, `surgeo`: Sur de México y Guatemala; queda fuera de CONUS, así que necesita datos de disco completo
   - `ashpaper`, `ashpapergeo`: Región del artículo
   - `perfil`, `perfilgeo`: La región del perfil elegido con `--perfil`. Si es un polígono (3 o más puntos), lo que queda fuera se marca sin datos (255)
   - Sin `--clip` se procesa el dominio completo
@@ -166,6 +168,8 @@ lanot-detect-ash --instant 201903010800-1430 --path /data/ceniza/l2 --date-tree 
 
 - **centromex**: [-107.23, 22.72, -93.84, 14.94] (lon_min, lat_max, lon_max, lat_min)
 - **popocatepetl**: [-100.26, 20.58, -96.85, 18.29]
+- **colima**: [-104.63, 20.51, -102.34, 18.36]
+- **sur**: [-93.85, 18.09, -88.42, 12.97] (disco completo)
 - **ashpaper**: [-102.418, 22.474, -96.294, 17.547]
 
 El recorte se realiza **antes** de procesar los datos, mejorando significativamente el rendimiento y reduciendo el uso de memoria.

@@ -65,6 +65,10 @@ def carga_efemerides():
 CLIP_REGIONS = {
     'centromex': [[-107.2319400, 14.9386282], [-93.8363933, 22.7180385]],
     'popocatepetl': [[-100.2622042, 18.2893953], [-96.8495200, 20.5800993]],
+    # colima y sur: los masters ceniza_colima y ceniza_sur de TeraScan en goesproc
+    # (etxinfo_nsew, 2026-12-11). sur queda fuera de CONUS: sale del disco completo.
+    'colima': [[-104.6253, 18.3568], [-102.3410, 20.5127]],
+    'sur': [[-93.8462, 12.9668], [-88.4208, 18.0872]],
     'ashpaper': [[-102.418, 17.547], [-96.294, 22.474]],
 }
 
