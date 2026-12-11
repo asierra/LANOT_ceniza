@@ -1,7 +1,7 @@
 # Acuerdos pendientes de la junta con Víctor
 
 - **Fecha:** 2026-12-10
-- **Estado:** abierto. Hecho: recorte centromex en la operación y esquinas de centromex y popo revisadas (2026-12-10). Scripts de las RGB de TeraScan revisados y esquinas de colima y sur tomadas de los masters de goesproc (2026-12-11). Pendiente: popo en la operación, confirmar con Víctor las esquinas de colima y sur, sur (disco completo), RGB de centromex, el rango del azul de la RGB de SO₂ y fase sin CSPP.
+- **Estado:** abierto. Hecho: recorte centromex en la operación y esquinas de centromex y popo revisadas (2026-12-10). Scripts de las RGB de TeraScan revisados y esquinas de colima y sur tomadas de los masters de goesproc (2026-12-11). Ceniza y RGB de centromex, popo, colima y sur en `operacion/`, probadas en tahan (2026-12-11; `b61021d`, `fe6a136`, `b0efdee`). Pendiente: instalarlas en tahan y agregar `procesa_ceniza_fd.sh` al crontab, confirmar con Víctor las esquinas de colima y sur, comparar las RGB con las de TeraScan, el rango del azul de la RGB de SO₂ y fase sin CSPP.
 - **Origen:** acuerdos de `doc/2026-12-10_junta_victor.md`.
 
 Lo que la junta acordó y falta hacer, con lo que ya se sabe de cada punto. Al terminar uno, se marca aquí y en `doc/README.md`.
@@ -13,9 +13,9 @@ Acordado: nuestras regiones son centromex, popo, colima y una región sur cada 1
 | región | en `CLIP_REGIONS` | en operación | qué falta |
 |---|---|---|---|
 | centromex | sí (`centromex`) | sí, `centromexgeo` desde el escaneo de las 19:06 UTC del 2026-12-10 (`69764fe`) | esquinas revisadas el 2026-12-10: correctas |
-| popo | sí (`popocatepetl`) | no | esquinas revisadas el 2026-12-10: correctas; pendiente generarla junto con centromex |
-| colima | no | no | esquinas tomadas del master de goesproc (ver abajo); falta que Víctor las confirme y agregarla a `CLIP_REGIONS` |
-| sur | no | no | esquinas tomadas del master de goesproc (ver abajo); queda fuera de CONUS, disco completo |
+| popo | sí (`popocatepetl`) | en `procesa_ceniza.sh` (`b0efdee`); falta instalar | esquinas revisadas el 2026-12-10: correctas |
+| colima | sí (`colima`, `b61021d`) | en `procesa_ceniza.sh` (`b0efdee`); falta instalar | esquinas del master de goesproc (ver abajo); falta que Víctor las confirme |
+| sur | sí (`sur`, `b61021d`) | en `procesa_ceniza_fd.sh` (`b0efdee`); falta instalar y agregar al crontab | esquinas del master de goesproc (ver abajo); falta que Víctor las confirme |
 
 - **Esquinas:** las de `centromex` y `popocatepetl` en `detect_ash.py` se revisaron el 2026-12-10 y son las correctas. Las de colima y sur salen de los masters de TeraScan en goesproc (`/opt/terascan/pass/masters/`, leídos con `etxinfo_nsew` el 2026-12-11; los minutos de arco pasados a grados). Como verificación, el master `Popo` da las mismas esquinas que nuestra `popocatepetl`. Falta que Víctor confirme que colima y sur son esas.
 
@@ -25,15 +25,18 @@ Acordado: nuestras regiones son centromex, popo, colima y una región sur cada 1
   | `ceniza_colima` | −104.625 | −102.341 | 18.357 | 20.513 |
   | `ceniza_sur` | −93.846 | −88.421 | 12.967 | 18.087 |
 
-- **Varias regiones por escaneo:** hoy `procesa_ceniza.sh` corre `lanot-detect-ash` una vez con un solo `RECORTE`. Para centromex, popo y colima, que caen en CONUS, basta con correrlo una vez por región sobre los mismos L2 (~3 s cada una, medido el 2026-12-10, casi todo arranque) o con que `detect_ash.py` acepte varias regiones en una corrida. Cada región en su carpeta, `/data/ceniza/oper/<recorte>/`. El vigilante revisa hoy una sola carpeta.
-- **Sur cada 10 minutos:** queda fuera de CONUS (confirmado el 2026-12-10), así que sale del disco completo, cuya cadencia es de 10 minutos. Depende del paso 4 del plan de perfiles (`doc/2026-10-21_perfiles_umbrales.md`, "Dominio del perfil"), que está pendiente, y de correr CSPP sobre disco completo. Pendiente.
+- **Varias regiones por escaneo (decidido el 2026-12-11): una corrida de `lanot-detect-ash` por región.** Medido en tahan con el escaneo s20263452146:
+  - **Mismo resultado:** clasificar CONUS una vez y luego recortar y reproyectar como `process_instant` da 0 píxeles distintos frente a la corrida por región, en centromex (260 630) y en popo (19 665). Lo único espacial del algoritmo es el kernel de 5 píxeles, y el margen de 10 % del recorte con reproyección le deja los mismos vecinos.
+  - **Tiempo:** la corrida completa por región tarda ~1 s (centromex 1.0 s, popo 0.9 s). Dentro de Python, procesar centromex toma 0.34 s, popo 0.22 s y CONUS completo 1.29 s, e importar los módulos 0.56 s. Clasificar CONUS una vez costaría más que las tres regiones por separado. Los ~3 s del 2026-12-10 eran con los datos fuera del caché del disco.
+  - Así, `detect_ash.py` no cambia. `procesa_ceniza.sh` corre las regiones de `RECORTES` (por omisión `centromexgeo popocatepetlgeo colimageo`), cada una en `/data/ceniza/oper/<recorte>/`, y la corrida de respaldo repite solo las que falten. Probado en tahan con una instalación aparte: las tres regiones en 3.4 s, y centromex idéntico al de la operación. El vigilante revisa cada región.
+- **Sur cada 10 minutos (2026-12-11):** queda fuera de CONUS. No hace falta correr CSPP: cirrus ya genera los L2 de disco completo (CMIP y ACTP, entre otros) cada 10 min en `/data1/output/abi/l2/fd`, ~12 min después de terminar el escaneo (~22 min después de su inicio). `procesa_ceniza_fd.sh` corre `lanot-detect-ash -m` sobre ellos (2 s por escaneo). Con `-m` explícito no hace falta el paso 4 del plan de perfiles: `busca_archivos` ya acepta el dominio F. Si la latencia de ~22 min no basta, la alternativa es correr CSPP propio sobre el disco completo.
 - **Colima:** el perfil y los umbrales son los del Popocatépetl. Si colima lleva su propio perfil (volcán de Colima), es un perfil nuevo en `perfiles/`.
 
 ## 2. RGB de ceniza y de SO₂ por región
 
 Acordado: para cada región, además de la ceniza, las RGB de ceniza y de SO₂.
 
-- **Pendiente:** generarlas para centromex.
+- **Hecho (2026-12-11, `fe6a136` y `b0efdee`; falta instalar):** `operacion/rgb_ceniza.sh` genera, con hpsv y mapdrawer, las RGB de ceniza y de SO₂ de cada región a partir de las L1b: CONUS en cada escaneo, en paralelo con CSPP, y disco completo para sur, en cuanto llegan las L1b. Usan el mismo rectángulo que la ceniza (de `CLIP_REGIONS`) a resolución nativa (~0.018°). Se guardan en `/data/ceniza/oper/<recorte>/rgb/` como GeoTIFF y JPG; el JPG lleva costas, fronteras, estados y retícula, y en las regiones angostas se amplía por un factor entero sin interpolar. hpsv tarda de 0.1 a 0.3 s por RGB y mapdrawer ~0.4 s. Con esto se decidió lo que estaba abierto: se hacen desde la cadena de ceniza, en cada escaneo, y se guardan en `/data/ceniza/oper/<recorte>/rgb/`.
 - **Scripts de TeraScan (revisados el 2026-12-11):** están en goesproc, cuenta `teradm`, en `/opt/terascan/pass/postprocs/grb_abi_ash_rgb` y `grb_abi_so2_rgb`, configurados en `/opt/terascan/pass/configproc/grb.abi.ash.rgb.new` y `grb.abi.so2.rgb.new`. Los dos son el mismo script con otros canales y rangos: un `emathp` sobre las temperaturas de brillo de las L1b a 2 km, escala lineal a 0–255 y gamma 1, para CONUS y disco completo. Las recetas son las mismas de hpsv (`compose_ash` y `compose_so2` en `src/rgb.c`):
 
   | | componente | TeraScan | hpsv |
@@ -47,7 +50,6 @@ Acordado: para cada región, además de la ceniza, las RGB de ceniza y de SO₂.
 
   En la de ceniza, TeraScan solo redondea los rangos. En la de SO₂ cambia el azul: hay que decidir cuál rango usar (el de hpsv es el de la receta estándar).
 - **Lo que ya existe es para Chile:** `LANOT_SO2/operacion/rgb_abi.sh` genera RGB con hpsv y mapdrawer (LANOT_tools) a partir del disco completo de GOES-19 cada hora, con un GeoTIFF y un JPG por producto en `LANOT_SALIDA/<region>/rgb/<producto>/`. Corre en tahan, donde hpsv usa el GPU. Puede servir de base para centromex.
-- **Por decidir:** si las RGB de ceniza se hacen desde esa cadena o desde la de ceniza; con qué cadencia (cada escaneo o cada hora); dónde se guardan (propuesta: `/data/ceniza/oper/<recorte>/rgb/`).
 
 ## 3. Comparar las RGB de TeraScan con las de hpsv
 
