@@ -7,40 +7,51 @@
 # mensajería, basta con leer eventos.log.
 #
 # Fallas:
-#   sin_producto      el GeoTIFF más reciente tiene más de MAX_EDAD_MIN minutos
+#   sin_producto      el GeoTIFF más reciente de alguna región tiene más de MAX_EDAD_MIN minutos
+#                     (MAX_EDAD_FD_MIN en las de disco completo, que llegan cada 10 min y ~22 min
+#                     después del inicio del escaneo)
 #   escaneos_perdidos escaneos de la última hora con las 16 bandas y sin intento exitoso en el CSV
 #   errores           escaneos de la última hora cuyo último intento en el CSV no fue ok
 #   latencia_alta     p95 de la latencia de la última hora mayor que MAX_P95_S
 #
-# Misma configuración que procesa_ceniza.sh (variables de entorno).
+# Misma configuración que procesa_ceniza.sh y procesa_ceniza_fd.sh (variables de entorno).
+# Escaneos perdidos, errores y latencia se revisan solo en la cadena CONUS (su CSV).
 set -uo pipefail
 
 L1B_DIR=${L1B_DIR:-/data1/input/abi/l1b/conus}
 BASE=${BASE:-/data/ceniza/oper}
-RECORTE=${RECORTE-centromexgeo}
-SALIDA=${SALIDA:-$BASE/${RECORTE:-conus}}
+RECORTES=${RECORTES-centromexgeo popocatepetlgeo colimageo}
+RECORTES_FD=${RECORTES_FD-surgeo}
 CSV=$BASE/latencia_ceniza.csv
 ESTADO_DIR=$BASE/state
 MAX_EDAD_MIN=${MAX_EDAD_MIN:-15}
+MAX_EDAD_FD_MIN=${MAX_EDAD_FD_MIN:-40}
 MAX_P95_S=${MAX_P95_S:-360}
 
 mkdir -p "$ESTADO_DIR"
 ahora=$(date -u +%s)
 fallas=()
 
-# Producto más reciente
-ultimo=$(ls -t "$SALIDA"/ceniza_*.tif 2>/dev/null | head -1)
-if [ -n "$ultimo" ]; then
-    edad_min=$(( (ahora - $(stat -c %Y "$ultimo")) / 60 ))
-    [ $edad_min -gt $MAX_EDAD_MIN ] && fallas+=("sin_producto")
-else
-    edad_min=-1
-    fallas+=("sin_producto")
-fi
+# Producto más reciente de cada región. ultimo y edad_min, los de la primera región, se
+# conservan en estado.json como antes.
+regiones=( $RECORTES ); [ ${#regiones[@]} -gt 0 ] || regiones=( conus )
+sin_producto=(); json_regiones=""; ultimo=""; edad_min=""
+revisa_region () {   # carpeta, edad máxima en minutos
+    local u e
+    u=$(ls -t "$BASE/$1"/ceniza_*.tif 2>/dev/null | head -1)
+    if [ -n "$u" ]; then e=$(( (ahora - $(stat -c %Y "$u")) / 60 )); else e=-1; fi
+    { [ $e -lt 0 ] || [ $e -gt $2 ]; } && sin_producto+=("$1")
+    json_regiones+="${json_regiones:+,}
+    \"$1\": {\"ultimo_producto\": \"$(basename "${u:-}")\", \"edad_min\": $e}"
+    [ -n "$edad_min" ] || { ultimo=$u; edad_min=$e; }
+}
+for r in "${regiones[@]}"; do revisa_region "$r" $MAX_EDAD_MIN; done
+for r in $RECORTES_FD; do revisa_region "$r" $MAX_EDAD_FD_MIN; done
+[ ${#sin_producto[@]} -gt 0 ] && fallas+=("sin_producto")
 
 # Escaneos de la última hora (inicio entre hace 65 y hace 10 min) con C16 y sin línea "ok"
-# en el CSV. Se usa el CSV y no la carpeta de salida para que un cambio de RECORTE o de
-# SALIDA no haga parecer perdidos los escaneos anteriores.
+# en el CSV. Se usa el CSV y no la carpeta de salida para que un cambio de RECORTES no
+# haga parecer perdidos los escaneos anteriores.
 perdidos=()
 exitosos=$(awk -F, 'NR > 1 && ($NF == "ok" || NF == 5) { print $1 }' "$CSV" 2>/dev/null | sort -u)
 if [ -d "$L1B_DIR" ]; then
@@ -83,6 +94,9 @@ cat > "$ESTADO_DIR/estado.json.tmp" <<EOF
   "revisado_utc": "$(date -u -d @$ahora +%Y-%m-%dT%H:%M:%SZ)",
   "ultimo_producto": "$(basename "${ultimo:-}")",
   "edad_ultimo_producto_min": $edad_min,
+  "regiones_sin_producto": $(lista "${sin_producto[@]}"),
+  "regiones": {$json_regiones
+  },
   "ultima_hora": {
     "escaneos_ok": ${n_ok:-0},
     "errores": ${errores:-0},
@@ -97,7 +111,7 @@ mv "$ESTADO_DIR/estado.json.tmp" "$ESTADO_DIR/estado.json"
 resumen="$estado ${fallas[*]:-}"
 anterior=$(cat "$ESTADO_DIR/.ultimo_resumen" 2>/dev/null || echo "")
 if [ "$resumen" != "$anterior" ]; then
-    echo "$(date -u -d @$ahora +%Y-%m-%dT%H:%M:%SZ) ${resumen% } | ultimo=$(basename "${ultimo:-ninguno}") edad=${edad_min}min errores=${errores:-0} perdidos=${#perdidos[@]} p95=${p95:-?}s" \
+    echo "$(date -u -d @$ahora +%Y-%m-%dT%H:%M:%SZ) ${resumen% } | ultimo=$(basename "${ultimo:-ninguno}") edad=${edad_min}min sin_producto=${sin_producto[*]:-} errores=${errores:-0} perdidos=${#perdidos[@]} p95=${p95:-?}s" \
         >> "$ESTADO_DIR/eventos.log"
     echo "$resumen" > "$ESTADO_DIR/.ultimo_resumen"
 fi

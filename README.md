@@ -125,7 +125,7 @@ lanot-detect-ash --instant 20191001731 --clip popocatepetlgeo --output /data/res
   - **Por defecto**: `./ceniza_[instante].tif`
 - `--clip`: Región para recortar el resultado. Opciones disponibles:
   - `centromex`: Centro de México (proyección GOES nativa)
-  - `centromexgeo`: Centro de México (reproyectado a lat/lon EPSG:4326; la que usa la operación en tahan)
+  - `centromexgeo`: Centro de México (reproyectado a lat/lon EPSG:4326). La operación en tahan usa `centromexgeo`, `popocatepetlgeo`, `colimageo` y `surgeo`
   - `popocatepetl`: Región del Popocatépetl (proyección GOES nativa)
   - `popocatepetlgeo`: Región del Popocatépetl (reproyectado a lat/lon EPSG:4326)
   - `colima`, `colimageo`: Región del volcán de Colima

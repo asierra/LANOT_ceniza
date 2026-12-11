@@ -2,9 +2,10 @@
 # Producto de ceniza de baja latencia a partir del escaneo CONUS, en tahan.
 #
 # Corre CSPP Geo AIT solo con lo que necesita el algoritmo (cmi, acm, actp), repartido en 24
-# segmentos, y luego detect_ash.py, recortado a la región RECORTE. No toca la cadena de cirrus: lee las
-# L1b y el caché dinámico de CSPP del /data de cirrus, montado en tahan como /data1, y escribe
-# todo en /data/ceniza/oper.
+# segmentos, y luego detect_ash.py una vez por cada región de RECORTES, cada una en su carpeta.
+# Mientras corre CSPP, genera con rgb_ceniza.sh las RGB de ceniza y de SO₂ de las mismas
+# regiones, a partir de las L1b. No toca la cadena de cirrus: lee las L1b y el caché dinámico
+# de CSPP del /data de cirrus, montado en tahan como /data1, y escribe todo en /data/ceniza/oper.
 #
 #   procesa_ceniza.sh                 el escaneo CONUS más reciente con las 16 bandas
 #   procesa_ceniza.sh s20262911721    un escaneo concreto (sAAAAJJJHHMM)
@@ -15,10 +16,12 @@
 # Configuración. Todo se puede cambiar con variables de entorno (por ejemplo, en el crontab).
 L1B_DIR=${L1B_DIR:-/data1/input/abi/l1b/conus}         # L1b CONUS de cirrus (su /data en /data1)
 BASE=${BASE:-/data/ceniza/oper}                        # trabajo, caché temporal, salida y CSV
-# Región de detect_ash.py (--clip). centromexgeo: el centro de México, en lat/lon (EPSG:4326).
-# RECORTE= (vacío) genera el GeoTIFF CONUS completo, en proyección GOES (~1 s más por escaneo).
-RECORTE=${RECORTE-centromexgeo}
-SALIDA=${SALIDA:-$BASE/${RECORTE:-conus}}              # GeoTIFF de ceniza
+# Regiones de detect_ash.py (--clip), separadas por espacios; cada una en $BASE/<recorte>/.
+# Se corre detect_ash.py una vez por región: da lo mismo que clasificar CONUS y recortar, y
+# cada región tarda ~1 s (medido el 2026-12-11; doc/2026-12-10_acuerdos_pendientes.md).
+# RECORTES= (vacío) genera el GeoTIFF CONUS completo, en proyección GOES, en $BASE/conus/.
+RECORTES=${RECORTES-centromexgeo popocatepetlgeo colimageo}
+RGB=${RGB-1}                                           # RGB=  (vacío) no genera las RGB
 TCACHE=$BASE/aitf_temporal_cache                       # caché temporal propio de CSPP
 CSV=$BASE/latencia_ceniza.csv
 INSTALACION=${INSTALACION:-/opt/lanot/ceniza}          # donde instala operacion/instala.sh
@@ -50,7 +53,10 @@ falta () { echo "Error: $*" >&2; exit 1; }
 [ -d "$L1B_DIR" ]                 || falta "no existe el directorio de L1b $L1B_DIR."
 [ -d "$CSPP_GEO_AITF_CACHE" ]     || falta "no existe el caché dinámico de CSPP $CSPP_GEO_AITF_CACHE."
 
-mkdir -p $BASE/tmp $SALIDA $TCACHE
+REGIONES=( $RECORTES )
+[ ${#REGIONES[@]} -gt 0 ] || REGIONES=( "" )
+for r in "${REGIONES[@]}"; do mkdir -p "$BASE/${r:-conus}"; done
+mkdir -p $BASE/tmp $TCACHE
 
 # Log mensual. En una terminal la salida se queda en pantalla; desde cron va al log.
 # Se conservan ~6 meses.
@@ -73,11 +79,28 @@ fi
 
 work=$BASE/tmp/conus-$id
 
+# ¿Ya está la ceniza de la región? (vacío: CONUS completo)
+hecha () { ls "$BASE/${1:-conus}"/ceniza_${id#s}*.tif >/dev/null 2>&1; }
+
+# RGB de las regiones (no del CONUS completo), en segundo plano; su log va al de la corrida.
+rgb () {
+    [ -n "$RGB" ] && [ -n "$RECORTES" ] || return 0
+    mkdir -p "$work"
+    "$(dirname "$0")/rgb_ceniza.sh" C ${id#s} $RECORTES > "$work/rgb.out" 2>&1 \
+        || { log "Error: rgb_ceniza.sh falló para $id; ver $work/rgb.out"; cat "$work/rgb.out"; } &
+}
+
 # Una sola corrida por escaneo. La corrida de respaldo (x5:10) normalmente encuentra el
-# escaneo en curso o ya procesado: sale sin escribir nada.
+# escaneo en curso o ya procesado: sale sin escribir nada. Si la ceniza ya está, se
+# completan las RGB que falten (rgb_ceniza.sh no repite las que ya existen).
 exec 9>"$BASE/tmp/.ceniza-$id.lock"
 flock -n 9 || exit 0
-ls $SALIDA/ceniza_${id#s}*.tif >/dev/null 2>&1 && exit 0
+faltan=()
+for r in "${REGIONES[@]}"; do hecha "$r" || faltan+=( "$r" ); done
+if [ ${#faltan[@]} -eq 0 ]; then
+    rgb; wait
+    exit 0
+fi
 
 # Registro en el CSV: una línea por intento, con su estado (ok, incompleto, error_cspp,
 # error_ceniza). Los tiempos que no se alcanzaron quedan vacíos. La primera vez agrega la
@@ -113,6 +136,7 @@ t_l1b=$(stat -c %Z "${l1b[@]}" | sort -n | tail -1)   # llegada a cirrus de la �
 t_ini=$(date +%s.%N)
 
 mkdir -p "$work"
+rgb
 if ! aitf -o "$work" --cache-only --temporal-cache-dir $TCACHE \
           --products $PRODUCTOS --max-segment-rows $FILAS_SEGMENTO --max-segment-cols $COLUMNAS_SEGMENTO \
           -j $TRABAJOS --cmip-args "--cmi --environment CG -P $PROCESOS_CMIP" \
@@ -120,23 +144,35 @@ if ! aitf -o "$work" --cache-only --temporal-cache-dir $TCACHE \
     t_cspp=$(date +%s.%N)
     log "Error: aitf falló para $id; ver $work/aitf.out"
     registra error_cspp
+    wait
     exit 1
 fi
 t_cspp=$(date +%s.%N)
 
-$CENIZA -p "$work" -m ${id#s} ${RECORTE:+--clip $RECORTE} -o $SALIDA/ > "$work/ceniza.out" 2>&1
-codigo=$?
+# Una corrida por región, solo de las que falten. El tiempo de ceniza en el CSV es el de
+# todas; la latencia total, la de la última región.
+estado=ok
+: > "$work/ceniza.out"
+for r in "${faltan[@]}"; do
+    echo "== ${r:-conus}" >> "$work/ceniza.out"
+    $CENIZA -p "$work" -m ${id#s} ${r:+--clip $r} -o "$BASE/${r:-conus}/" >> "$work/ceniza.out" 2>&1
+    codigo=$?
+    if [ $codigo -ne 0 ] || ! hecha "$r"; then
+        # Código 3: faltan productos L2, es decir, CSPP terminó sin generar todo lo necesario.
+        [ $codigo -eq 3 ] && estado=error_cspp || { [ $estado = ok ] && estado=error_ceniza; }
+        log "Error: detect_ash.py falló para $id en ${r:-conus} (código $codigo); ver $work/ceniza.out"
+    fi
+done
 t_fin=$(date +%s.%N)
-if [ $codigo -ne 0 ] || ! ls $SALIDA/ceniza_${id#s}*.tif >/dev/null 2>&1; then
-    # Código 3: faltan productos L2, es decir, CSPP terminó sin generar todo lo necesario.
-    estado=error_ceniza; [ $codigo -eq 3 ] && estado=error_cspp
-    log "Error: detect_ash.py falló para $id (código $codigo, $estado); ver $work/ceniza.out"
+if [ $estado != ok ]; then
     registra $estado
+    wait
     exit 1
 fi
 
 registra ok
 log "$(tail -1 $CSV)"
+wait   # las RGB
 
 # Limpieza: directorios de trabajo de más de una hora (BASE ya se validó arriba). Los de
 # corridas fallidas se conservan un día para poder revisarlos.
