@@ -31,7 +31,8 @@ Python ≥ 3.11 (`tomllib`). En tahan, la operación usa el Python 3.12 del sist
 - `herramientas/`:
   - `corre_version.sh` y `compara_salidas.py` comparan las salidas de dos commits (`compara_salidas.py` lee también los GeoTIFF de TeraScan);
   - `reglas_terascan.py` aplica las reglas de TeraScan y `classify_ash` a los mismos L2; `compara_terascan.py` dibuja el mapa de diferencias de un instante (requiere matplotlib);
-  - `genera_fixture.py` recorta NetCDF para las pruebas.
+  - `genera_fixture.py` recorta NetCDF para las pruebas;
+  - `fase_umbrales.py` calcula la fase de nube desde las L1b (umbrales o árboles) y la compara con ACTP; `entrena_fase.py` entrena los árboles (requiere scikit-learn). Ver `doc/2026-12-11_fase_sin_cspp_paso1.md`.
   No se instalan con el paquete.
 - `tests/`: la regresión (`test_regresion.py`) corre tres instantes reales recortados (noche, crepúsculo y día) de `tests/datos/l2` y compara contra `tests/datos/esperado`.
 - `doc/`: registro de decisiones (ver abajo).
