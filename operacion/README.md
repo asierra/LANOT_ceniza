@@ -84,7 +84,7 @@ La primera corrida con el caché temporal vacío funciona, pero la máscara de n
 
 ## Cron
 
-Ver `crontab.ejemplo`. cirrus trae las L1b a las x4:20 (llegan a la estación entre x4:10 y x4:15); la ceniza corre a las x4:30, con una segunda corrida de respaldo a las x5:10 para escaneos que lleguen tarde. Si un escaneo ya se procesó o está en curso, el script sale sin escribir nada (solo completa las RGB que falten). `procesa_ceniza_fd.sh` corre cada 5 min (x1, x6) y hace lo que falte de los últimos escaneos de disco completo.
+Ver `crontab.ejemplo`. cirrus trae las L1b a las x4:20 (llegan a la estación entre x4:10 y x4:15); la ceniza corre a las x4:30, con una segunda corrida de respaldo a las x5:10 para escaneos que lleguen tarde. Si un escaneo ya se procesó o está en curso, el script sale sin escribir nada (solo completa las RGB que falten). `procesa_ceniza_fd.sh` corre cada 5 min, a las x2:50 y x7:50, y hace lo que falte de los últimos escaneos de disco completo. Los L2 de disco completo de cirrus llegan a las x1:52–x2:26 (medido el 2026-12-11), así que la corrida de las x2:50 los toma en cuanto llegan.
 
 ## Fallas y vigilancia
 
