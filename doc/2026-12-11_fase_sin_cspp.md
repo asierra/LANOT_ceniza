@@ -1,7 +1,7 @@
 # Fase de nube sin CSPP
 
 - **Fecha:** 2026-12-11
-- **Estado:** plan. Paso 1 (medir una fase por umbrales contra ACTP) pendiente.
+- **Estado:** paso 1 hecho (`doc/2026-12-11_fase_sin_cspp_paso1.md`): la calibración desde las L1b está resuelta, pero la fase desde las L1b no reproduce ACTP en los candidatos a ceniza y cambia la mitad del HAP y del LAP. Paso 2 por decidir con Víctor (evaluar contra la verdad, abaratar CSPP o dejarlo).
 - **Origen:** punto 4 de `doc/2026-12-10_acuerdos_pendientes.md`: dejar de usar CSPP y encontrar un algoritmo para la fase de nube.
 
 ## Qué le da CSPP al algoritmo
@@ -44,7 +44,7 @@ El umbral de lo aceptable se decide con Víctor cuando estén los primeros núme
 
 ## Pasos
 
-1. **Línea base por umbrales.** En `herramientas/`, no en `detect_ash.py`: un script que lea las L1b de un escaneo, calibre las cinco bandas (y las que haga falta para la fase: C14, y C02 y C05 de día), calcule una fase por umbrales y haga las dos comparaciones del criterio.
+1. **Línea base por umbrales.** Hecho; resultados en `doc/2026-12-11_fase_sin_cspp_paso1.md`. Además de los umbrales fijos se probaron árboles de decisión entrenados contra ACTP (`herramientas/entrena_fase.py`). En `herramientas/`, no en `detect_ash.py`: un script que lea las L1b de un escaneo, calibre las cinco bandas (y las que haga falta para la fase: C14, y C02 y C05 de día), calcule una fase por umbrales y haga las dos comparaciones del criterio.
    - Calibración: comparar las bandas calibradas con el CMIP de CSPP del mismo escaneo; se espera que coincidan casi exactamente.
    - Fase: pruebas de nube simples (T11 y su textura, 11−12, 3.9−11 de noche, reflectancias de día) y fase por T11 y las diferencias 8.4−11 y 11−12 (Strabala et al. 1994; Pavolonis et al. 2005). Sin ancilares.
    - Resultado: las matrices de confusión y la comparación de ceniza en la muestra, en un documento aparte en `doc/`.

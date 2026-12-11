@@ -14,4 +14,5 @@ Registro de planes y decisiones importantes, con fecha y justificación. Cada ar
 | 2026-12-08 | [Máscara de datos válidos: C04 solo donde se usa](2026-12-08_mascara_c04.md) | corregido e instalado en tahan (2026-12-08) |
 | 2026-12-10 | [Junta con Víctor: mudar la operación y comparación con TeraScan](2026-12-10_junta_victor.md) | hecha; nuestra implementación queda operativa, TeraScan deja de ser referencia; recorte centromex en operación; faltan popo, colima, sur y las RGB |
 | 2026-12-10 | [Acuerdos pendientes de la junta con Víctor](2026-12-10_acuerdos_pendientes.md) | abierto; recorte centromex hecho y esquinas de centromex y popo revisadas; scripts de las RGB de TeraScan revisados; ceniza y RGB de centromex, popo, colima y sur instaladas en tahan (2026-12-11); faltan confirmar esquinas con Víctor, comparar las RGB con TeraScan y fase sin CSPP (plan aparte) |
-| 2026-12-11 | [Fase de nube sin CSPP](2026-12-11_fase_sin_cspp.md) | plan; paso 1 (fase por umbrales contra ACTP) pendiente |
+| 2026-12-11 | [Fase de nube sin CSPP](2026-12-11_fase_sin_cspp.md) | paso 1 hecho; paso 2 por decidir con Víctor |
+| 2026-12-11 | [Fase sin CSPP, paso 1: fase desde las L1b contra ACTP](2026-12-11_fase_sin_cspp_paso1.md) | hecho: calibración resuelta; la fase de las L1b cambia la mitad del HAP y del LAP |
