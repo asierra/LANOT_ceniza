@@ -64,7 +64,7 @@ Revisado el 2026-12-11 en goesproc con un instante (2026-12-10, 18:06 UTC, centr
 
 ## 4. Fase de nube sin CSPP
 
-Acordado como objetivo de la implementación: dejar de usar CSPP y encontrar un algoritmo para la fase de nube. Pendiente.
+Acordado como objetivo de la implementación: dejar de usar CSPP y encontrar un algoritmo para la fase de nube. Plan en `doc/2026-12-11_fase_sin_cspp.md`.
 
 - Hoy CSPP da la máscara de nubes (ACM), la fase (ACTP) y las reflectancias y temperaturas de brillo (CMIP). Es ~43 s de los ~240 s de latencia (el resto es la espera de los datos).
 - Quitar CSPP también exige calibrar las L1b y una máscara de nubes; no es solo la fase.
