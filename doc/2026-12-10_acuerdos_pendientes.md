@@ -66,6 +66,7 @@ Revisado el 2026-12-11 en goesproc con un instante (2026-12-10, 18:06 UTC, centr
   - Una prueba con hpsv sin `-G` y reproyección por vecino más cercano da píxeles nítidos, como los de TeraScan. Se hizo con gdalwarp solo para verlo: **la operación no debe depender de GDAL** (decisión del 2026-12-11). Lo que falte se implementa en hpsv (vecino más cercano al reproyectar RGB) o en mapdrawer.
   - mapdrawer con `--o_crs` hoy no sirve para esto: sale RGBA y no lo guarda en JPG, y no aplica `--clip`.
   - Con la RGB en la misma malla que la ceniza (0.02° exactos sobre el rectángulo de la región), las dos quedarían alineadas píxel a píxel.
+  - **Hecho (2026-12-12):** hpsv tiene `--nearest` (hpsatviews `3710a86`; vecino más cercano en CPU y GPU para cualquier número de bandas, sin cambiar el valor por omisión) y `rgb_ceniza.sh` lo usa (`855a36d`). En operación desde el escaneo de las 00:36 UTC: la RGB de popo de ese escaneo es idéntica, píxel a píxel, a la de `hpsv --nearest`. Queda pendiente si la vista se guarda en PNG en vez de JPG.
 
 ## 4. Fase de nube sin CSPP
 
