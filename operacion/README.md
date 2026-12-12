@@ -24,7 +24,7 @@ Dos cadenas, con las regiones de la junta del 2026-12-10 (`doc/2026-12-10_acuerd
 `rgb_ceniza.sh C|F AAAAjjjHHMM recorte...` genera, con hpsv y mapdrawer (LANOT_tools, en `/usr/local/bin`), las RGB de un escaneo a partir de las L1b. Lo llaman las dos cadenas; también se puede correr a mano.
 
 - Recetas: los modos `ash` (R = C15−C13, G = C14−C11, B = C13) y `so2` (R = C09−C10, G = C13−C11, B = C13) de hpsv. `RGB_PRODUCTOS` elige cuáles (por omisión, los dos); `RGB=` (vacío) en el crontab apaga las RGB.
-- Región: el mismo rectángulo que el GeoTIFF de ceniza, tomado de `CLIP_REGIONS` del `detect_ash.py` instalado. En lat/lon, a la resolución nativa (~0.018°).
+- Región: el mismo rectángulo que el GeoTIFF de ceniza, tomado de `CLIP_REGIONS` del `detect_ash.py` instalado. En lat/lon, a la resolución nativa (~0.018°), reproyectada con vecino más cercano (`hpsv --nearest`): sin esa opción hpsv interpola las RGB de forma bilineal y las suaviza.
 - Salida, en `/data/ceniza/oper/<recorte>/rgb/`: `<producto>_<AAAAjjjHHMM>.tif` (GeoTIFF RGB) y `.jpg` (vista con costas, fronteras de países y estados, y retícula). Las vistas de menos de `ANCHO_JPG` (800) px de ancho se amplían por un factor entero sin interpolar.
 - Lo que ya existe no se repite. Se conservan `RETENCION_RGB` (92) días; cada RGB de centromex pesa ~0.5 MB en GeoTIFF y ~50 KB en JPG.
 - Tiempos medidos el 2026-12-11 en tahan: hpsv 0.1 a 0.3 s por RGB y mapdrawer ~0.4 s.
@@ -62,7 +62,7 @@ Los perfiles de umbrales (`perfiles/*.toml`) se instalan con el paquete. El prog
 | CSPP Geo AIT 2.3.1 | `~lanotadm/csppgeo/cspp-geo-aitf-2.3` | `AITF_DIR` |
 | L1b CONUS | `/data1/input/abi/l1b/conus` | `L1B_DIR` |
 | L1b y L2 de disco completo (región sur) | `/data1/input/abi/l1b/fd`, `/data1/output/abi/l2/fd` | `L1B_FD_DIR`, `L2_FD_DIR` |
-| hpsv y mapdrawer (LANOT_tools), para las RGB | `/usr/local/bin` | — (`RGB=` las apaga) |
+| hpsv con `--nearest` (hpsatviews `3710a86` o posterior) y mapdrawer (LANOT_tools), para las RGB | `/usr/local/bin` | — (`RGB=` las apaga) |
 | Caché dinámico de CSPP | `/data1/aitf_2_3_cache` | `CSPP_GEO_AITF_CACHE` |
 | Efemérides de Skyfield | `/usr/local/share/lanot/skyfield/de421.bsp` | `LANOT_SKYFIELD_DIR` (no están en el repo; `instala.sh` dice cómo descargarlas si faltan) |
 | Directorio de trabajo y salida | `/data/ceniza/oper` (grupo `ash`) | `BASE` |

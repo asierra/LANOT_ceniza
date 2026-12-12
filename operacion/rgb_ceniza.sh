@@ -7,7 +7,9 @@
 # Lee las L1b, no los L2: no depende de CSPP y puede correr en cuanto llegan las bandas.
 # Las regiones son las de detect_ash.py (CLIP_REGIONS), con o sin el sufijo geo: la RGB
 # cubre el mismo rectángulo que el GeoTIFF de ceniza, en lat/lon, a la resolución nativa
-# (~2 km). Por cada región y producto deja, en $BASE/<recorte>/rgb/:
+# (~2 km). Se reproyecta con vecino más cercano (hpsv --nearest, desde el 2026-12-11): sin
+# él, hpsv interpola las RGB de forma bilineal y las suaviza. Por cada región y producto
+# deja, en $BASE/<recorte>/rgb/:
 #
 #   <producto>_<AAAAjjjHHMM>.tif   GeoTIFF RGB en lat/lon (EPSG:4326)
 #   <producto>_<AAAAjjjHHMM>.jpg   vista con costas, fronteras, estados y retícula; si la región
@@ -114,7 +116,7 @@ for recorte in "$@"; do
         mkdir -p "$dir"
         # Con nombre oculto y luego se renombra: nunca queda a la vista uno a medias.
         tmp=$dir/.tmp_${p}_$inst
-        if (cd "$dir" && timeout $TOPE hpsv rgb -m $p -N "${ETIQUETA[$p]}" -c "${COORDS[$recorte]}" -G \
+        if (cd "$dir" && timeout $TOPE hpsv rgb -m $p -N "${ETIQUETA[$p]}" -c "${COORDS[$recorte]}" -G --nearest \
                 -o "$tmp.tif" "$ancla") > "$tmp.out" 2>&1 \
             && [ -s "$tmp.tif" ] \
             && escala=$(escala_jpg "$tmp.tif") \
