@@ -67,6 +67,7 @@ Revisado el 2026-12-11 en goesproc con un instante (2026-12-10, 18:06 UTC, centr
   - mapdrawer con `--o_crs` hoy no sirve para esto: sale RGBA y no lo guarda en JPG, y no aplica `--clip`.
   - Con la RGB en la misma malla que la ceniza (0.02° exactos sobre el rectángulo de la región), las dos quedarían alineadas píxel a píxel.
   - **Hecho (2026-12-12):** hpsv tiene `--nearest` (hpsatviews `3710a86`; vecino más cercano en CPU y GPU para cualquier número de bandas, sin cambiar el valor por omisión) y `rgb_ceniza.sh` lo usa (`855a36d`). En operación desde el escaneo de las 00:36 UTC: la RGB de popo de ese escaneo es idéntica, píxel a píxel, a la de `hpsv --nearest`. Queda pendiente si la vista se guarda en PNG en vez de JPG.
+  - **Contraste (medido el 2026-12-12):** las de TeraScan se ven más contrastadas porque su receta de imagen (`.trf`, «Enhancement: Range», «Limit Percent: 5») estira cada imagen según su histograma. Contra su script `grb_abi_ash_rgb`, calculado desde las L1b, su JPG es 1.05–1.55 veces la fórmula y el factor cambia con la región y el escaneo (popo 00:41: 1.30/1.42/1.29 en R/G/B; centromex 00:41: 1.33/1.16/1.05; popo 23:36 del 11: 1.32/1.55/1.11). Las nuestras coinciden con la fórmula de hpsv a 2–3 DN, con rangos fijos. Por decidir con Víctor: quedarse con la receta estándar o fijar un rango más angosto (en popo, el estiramiento de TeraScan equivale a ~R −7.5 a 0.2 K, G −5 a 3.3 K, B 249 a 295 K), que daría más contraste sin perder la comparación entre escenas.
 
 ## 4. Fase de nube sin CSPP
 
